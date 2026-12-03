@@ -9,45 +9,82 @@ import java.awt.*;
 import java.awt.event.*;
 
 public class Paddle extends Rectangle{
-    public int yVelocity;
-    public int paddleSpeed = 5;
+    public double yVelocity;
+    public double paddleSpeed = 5;
     public static final int PADDLE_WIDTH = 20;
     public static final int PADDLE_HEIGHT = 100;
 
-    public static int[] wsKeys = {0,0};
-    public static int[] upDownKeys = {0,0};
+    public int[] movementKeys = {0,0};
+
+    // These save the fractional components of the paddle's position
+    private double yRemainder;
+
+    // Keeps track of which player controls the paddle - 1 is on the left and 2 is on the right
+    private int playerNum;
 
     //constructor creates ball at given location with given dimensions
-    public Paddle(int x, int y){
+    public Paddle(int x, int y, int playerNum){
         super(x, y, PADDLE_WIDTH, PADDLE_HEIGHT);
+        this.playerNum = playerNum;
     }
 
-    //called from GamePanel when any keyboard input is detected
-    //updates the direction of the ball based on user input
-    //if the keyboard input isn't any of the options (w,a,s,d), then nothing happens
+    // Called from GamePanel when any keyboard input is detected
+    // Updates the direction of the paddles based on user input - player 1 is controlled by W and S, player 2 is controlled by up and down
     public void keyPressed(KeyEvent e) {
-        if(e.getKeyChar() == 'w' || e.getKeyCode() == KeyEvent.VK_UP) {
-            wsKeys[0] = 1;
-        }
-        if(e.getKeyChar() == 's' || e.getKeyCode() == KeyEvent.VK_DOWN) {
-            wsKeys[1] = 1;
+        switch (playerNum) {
+            case 1:
+                if(e.getKeyChar() == 'w') {
+                    movementKeys[0] = 1;
+                }
+                if(e.getKeyChar() == 's') {
+                    movementKeys[1] = 1;
+                }
+                break;
+        
+            case 2:
+                if(e.getKeyCode() == KeyEvent.VK_UP) {
+                    movementKeys[0] = 1;
+                }
+                if(e.getKeyCode() == KeyEvent.VK_DOWN) {
+                    movementKeys[1] = 1;
+                }
+                break;
+
+            default:
+                break;
         }
 
-        changeYDirection(paddleSpeed * (wsKeys[1] - wsKeys[0]));
+        changeYDirection(paddleSpeed * (movementKeys[1] - movementKeys[0]));
         move();
     }
 
     //called from GamePanel when any key is released (no longer being pressed down)
     //Makes the ball stop moving in that direction
     public void keyReleased(KeyEvent e){
-        if(e.getKeyChar() == 'w' || e.getKeyCode() == KeyEvent.VK_UP) {
-            wsKeys[0] = 0;
-        }
-        if(e.getKeyChar() == 's' || e.getKeyCode() == KeyEvent.VK_DOWN) {
-            wsKeys[1] = 0;
+        switch (playerNum) {
+            case 1:
+                if(e.getKeyChar() == 'w') {
+                    movementKeys[0] = 0;
+                }
+                if(e.getKeyChar() == 's') {
+                    movementKeys[1] = 0;
+                }
+                break;
+        
+            case 2:
+                if(e.getKeyCode() == KeyEvent.VK_UP) {
+                    movementKeys[0] = 0;
+                }
+                if(e.getKeyCode() == KeyEvent.VK_DOWN) {
+                    movementKeys[1] = 0;
+                }
+                break;
+
+            default:
+                break;
         }
 
-        changeYDirection(paddleSpeed * (wsKeys[1] - wsKeys[0]));
+        changeYDirection(paddleSpeed * (movementKeys[1] - movementKeys[0]));
         move();
     }
 
@@ -59,18 +96,19 @@ public class Paddle extends Rectangle{
     }
 
     //called whenever the movement of the ball changes in the y-direction (up/down)
-    public void changeYDirection(int yDirection){
+    public void changeYDirection(double yDirection){
         yVelocity = yDirection;
     }
 
-    //called frequently from both PlayerBall class and GamePanel class
-    //updates the current location of the ball
+    // Updates the current location of the ball
     public void move(){
-        y += yVelocity;
+        yRemainder += yVelocity;
+        int yMovement = (int) yRemainder;
+        y += yMovement;
+        yRemainder -= yMovement;
     }
 
-    //called frequently from the GamePanel class
-    //draws the current location of the ball to the screen
+    // Draws the current location of the ball to the screen
     public void draw(Graphics g){
         g.setColor(Color.black);
         g.fillRect(x, y, PADDLE_WIDTH, PADDLE_HEIGHT);

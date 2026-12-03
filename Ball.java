@@ -10,10 +10,14 @@ import java.awt.event.*;
 
 public class Ball extends Rectangle{
 
-    public int yVelocity;
-    public int xVelocity;
-    public int ballSpeed = 5; //movement speed of ball
+    public double yVelocity;
+    public double xVelocity;
+    public double ballSpeed = 5; //movement speed of ball
     public static final int BALL_DIAMETER = 20; //size of ball
+
+    // These save the fractional components of the ball's position
+    private double xRemainder;
+    private double yRemainder;
 
     //constructor creates ball at given location with given dimensions
     public Ball(int x, int y){
@@ -24,25 +28,7 @@ public class Ball extends Rectangle{
     //updates the direction of the ball based on user input
     //if the keyboard input isn't any of the options (d, a, w, s), then nothing happens
     public void keyPressed(KeyEvent e){
-        if(e.getKeyChar() == 'd'){
-            setXDirection(ballSpeed);
-            move();
-        }
-
-        if(e.getKeyChar() == 'a'){
-            setXDirection(ballSpeed*-1);
-            move();
-        }
-
-        if(e.getKeyChar() == 'w'){
-            setYDirection(ballSpeed*-1);
-            move();
-        }
-
-        if(e.getKeyChar() == 's'){
-            setYDirection(ballSpeed);
-            move();
-        }
+        
     }
 
     //called from GamePanel when any key is released (no longer being pressed down)
@@ -77,20 +63,27 @@ public class Ball extends Rectangle{
     }
 
     //called whenever the movement of the ball changes in the y-direction (up/down)
-    public void setYDirection(int yDirection){
+    public void setYDirection(double yDirection){
         yVelocity = yDirection;
     }
 
     //called whenever the movement of the ball changes in the x-direction (left/right)
-    public void setXDirection(int xDirection){
+    public void setXDirection(double xDirection){
         xVelocity = xDirection;
     }
 
     //called frequently from both PlayerBall class and GamePanel class
     //updates the current location of the ball
     public void move(){
-        y = y + yVelocity;
-        x = x + xVelocity;
+        yRemainder += yVelocity;
+        int yMovement = (int) yRemainder;
+        y += yMovement;
+        yRemainder -= yMovement;
+
+        xRemainder += xVelocity;
+        int xMovement = (int) xRemainder;
+        x += xMovement;
+        xRemainder -= xMovement;
     }
 
     //called frequently from the GamePanel class

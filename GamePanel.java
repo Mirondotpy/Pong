@@ -14,17 +14,25 @@ import javax.swing.*;
 public class GamePanel extends JPanel implements Runnable, KeyListener{
 
     //dimensions of window
-    public static final int GAME_WIDTH = 250;
-    public static final int GAME_HEIGHT = 250;
+    public static final int GAME_WIDTH = 1000;
+    public static final int GAME_HEIGHT = 800;
 
     public Thread gameThread;
     public Image image;
     public Graphics graphics;
     public Ball ball;
+    public Paddle paddle1, paddle2;
 
 
     public GamePanel(){
-        ball = new Ball(GAME_WIDTH/2, GAME_HEIGHT/2); //create a player controlled ball, set start location to middle of screen
+        ball = new Ball(GAME_WIDTH/2, GAME_HEIGHT/2); //create the ball, set start location to middle of screen
+        paddle1 = new Paddle(20, GAME_HEIGHT/2, 1);
+        paddle2 = new Paddle(GAME_WIDTH - 20 - Paddle.PADDLE_WIDTH, GAME_HEIGHT/2, 2);
+
+        // Initialise the velocity of the ball
+        ball.xVelocity = 1;
+        ball.yVelocity = 5;
+
         this.setFocusable(true); //make everything in this class appear on the screen
         this.addKeyListener(this); //start listening for keyboard input
 
@@ -54,29 +62,46 @@ public class GamePanel extends JPanel implements Runnable, KeyListener{
     //call the draw methods in each class to update positions as things move
     public void draw(Graphics g){
         ball.draw(g);
+        paddle1.draw(g);
+        paddle2.draw(g);
     }
 
     //call the move methods in other classes to update positions
     //this method is constantly called from run(). By doing this, movements appear fluid and natural. If we take this out the movements appear sluggish and laggy
     public void move(){
         ball.move();
+        paddle1.move();
+        paddle2.move();
     }
 
     //handles all collision detection and responds accordingly
     public void checkCollision(){
         
-        //force player to remain on screen
-        if(ball.y<= 0){
+        // Collision detection between ball and sides of screen
+        if (ball.y <= 0) {
             ball.y = 0;
+            ball.yVelocity = -ball.yVelocity; // Invert y velocity to bounce
         }
-        if(ball.y >= GAME_HEIGHT - Ball.BALL_DIAMETER){
+        if (ball.y >= GAME_HEIGHT - Ball.BALL_DIAMETER) {
             ball.y = GAME_HEIGHT-Ball.BALL_DIAMETER;
+            ball.yVelocity = -ball.yVelocity;
         }
-        if(ball.x <= 0){
+        if (ball.x <= 0) {
             ball.x = 0;
         }
-        if(ball.x + Ball.BALL_DIAMETER >= GAME_WIDTH){
+        if (ball.x + Ball.BALL_DIAMETER >= GAME_WIDTH) {
             ball.x = GAME_WIDTH-Ball.BALL_DIAMETER;
+        }
+
+        // Collision detection between paddles and sides of screen
+        // Iterates over both paddles since both have the same collision code
+        for (Paddle paddle : new Paddle[] {paddle1, paddle2}) {
+            if (paddle.y <= 0) {
+                paddle.y = 0;
+            }
+            if (paddle.y >= GAME_HEIGHT - Paddle.PADDLE_HEIGHT) {
+                paddle.y = GAME_HEIGHT-Paddle.PADDLE_HEIGHT;
+            }
         }
     }
 
@@ -104,14 +129,30 @@ public class GamePanel extends JPanel implements Runnable, KeyListener{
         }
     }
 
+    public void resetBall(Ball ball, int towards) {
+        ball.x = GAME_WIDTH/2;
+        ball.y = GAME_HEIGHT/2;
+
+        // Sets total velocity to a constant and calculates components using trig
+        double totalVelocity = 7;
+
+        switch (towards) {
+            case 1:
+                ball.xVelocity = -Math.cos(totalVelocity);
+        }
+        
+    }
+
     //if a key is pressed, we'll send it over to the PlayerBall class for processing
     public void keyPressed(KeyEvent e){
-        ball.keyPressed(e);
+        paddle1.keyPressed(e);
+        paddle2.keyPressed(e);
     }
 
     //if a key is released, we'll send it over to the PlayerBall class for processing
     public void keyReleased(KeyEvent e){
-        ball.keyReleased(e);
+        paddle1.keyReleased(e);
+        paddle2.keyReleased(e);
     }
 
     //left empty because we don't need it; must be here because it is required to be overridded by the KeyListener interface
