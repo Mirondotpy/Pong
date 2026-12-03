@@ -1,8 +1,8 @@
 /*
 Author: Miron Attard
 Date:
-Description: GameFrame creates the game window and runs the constructor in GamePanel class
-        Child of JFrame to create the frame
+Description: GameFrame creates the game window and runs the constructor in GamePanel class.
+        Child of JFrame to create the frame.
 */ 
 
 import java.awt.*;

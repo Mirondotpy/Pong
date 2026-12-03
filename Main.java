@@ -1,7 +1,7 @@
 /*
 Author: Miron Attard
 Date:
-Description: Main class starts the game - all it does is run the constructor in GameFrame class
+Description: Main class starts the game - all it does is run the constructor in GameFrame class.
 */ 
 
 class Main {

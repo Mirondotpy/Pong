@@ -1,10 +1,10 @@
 /*
 Author: Miron Attard
 Date: 
-Description: GamePanel class runs the main game loop
-        Child of JPanel because JPanel contains methods for drawing to the screen
-        Implements KeyListener interface to listen for keyboard input
-        Implements Runnable interface to use threading
+Description: GamePanel class runs the main game loop.
+        Child of JPanel because JPanel contains methods for drawing to the screen.
+        Implements KeyListener interface to listen for keyboard input.
+        Implements Runnable interface to use threading.
 */
 
 import java.awt.*;
