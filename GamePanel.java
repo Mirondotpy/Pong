@@ -29,17 +29,16 @@ public class GamePanel extends JPanel implements Runnable, KeyListener{
         paddle1 = new Paddle(20, GAME_HEIGHT/2, 1);
         paddle2 = new Paddle(GAME_WIDTH - 20 - Paddle.PADDLE_WIDTH, GAME_HEIGHT/2, 2);
 
-        // Initialise the velocity of the ball
-        ball.xVelocity = 1;
-        ball.yVelocity = 5;
+        // Initialise the velocity of the ball and serve to player 1
+        ball.resetBall(1);
 
         this.setFocusable(true); //make everything in this class appear on the screen
         this.addKeyListener(this); //start listening for keyboard input
 
-        //add the MousePressed method from the MouseAdapter - by doing this we can listen for mouse input. We do this differently from the KeyListener because MouseAdapter has SEVEN mandatory methods - we only need one of them, and we don't want to make 6 empty methods
+        // Add the MousePressed method from the MouseAdapter - by doing this we can listen for mouse input. We do this differently from the KeyListener because MouseAdapter has SEVEN mandatory methods - we only need one of them, and we don't want to make 6 empty methods
         addMouseListener(new MouseAdapter() {
             public void mousePressed(MouseEvent e) {
-                ball.mousePressed(e);
+                // Nothing for now
             }
         });
         this.setPreferredSize(new Dimension(GAME_WIDTH, GAME_HEIGHT));
@@ -78,19 +77,21 @@ public class GamePanel extends JPanel implements Runnable, KeyListener{
     public void checkCollision(){
         
         // Collision detection between ball and sides of screen
-        if (ball.y <= 0) {
+        if (ball.y < 0) {
             ball.y = 0;
             ball.yVelocity = -ball.yVelocity; // Invert y velocity to bounce
         }
-        if (ball.y >= GAME_HEIGHT - Ball.BALL_DIAMETER) {
+        if (ball.y > GAME_HEIGHT - Ball.BALL_DIAMETER) {
             ball.y = GAME_HEIGHT-Ball.BALL_DIAMETER;
             ball.yVelocity = -ball.yVelocity;
         }
         if (ball.x <= 0) {
-            ball.x = 0;
+            // Serve to player 1 if they just lost
+            ball.resetBall(1);
         }
         if (ball.x + Ball.BALL_DIAMETER >= GAME_WIDTH) {
-            ball.x = GAME_WIDTH-Ball.BALL_DIAMETER;
+            // Serve to player 2 if they just lost
+            ball.resetBall(2);
         }
 
         // Collision detection between paddles and sides of screen
@@ -102,6 +103,11 @@ public class GamePanel extends JPanel implements Runnable, KeyListener{
             if (paddle.y >= GAME_HEIGHT - Paddle.PADDLE_HEIGHT) {
                 paddle.y = GAME_HEIGHT-Paddle.PADDLE_HEIGHT;
             }
+
+            if (ball.intersects(paddle)) {
+                ball.xVelocity = - ball.xVelocity;
+            }
+
         }
     }
 
@@ -127,20 +133,6 @@ public class GamePanel extends JPanel implements Runnable, KeyListener{
                 delta--;
             }
         }
-    }
-
-    public void resetBall(Ball ball, int towards) {
-        ball.x = GAME_WIDTH/2;
-        ball.y = GAME_HEIGHT/2;
-
-        // Sets total velocity to a constant and calculates components using trig
-        double totalVelocity = 7;
-
-        switch (towards) {
-            case 1:
-                ball.xVelocity = -Math.cos(totalVelocity);
-        }
-        
     }
 
     //if a key is pressed, we'll send it over to the PlayerBall class for processing

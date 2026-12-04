@@ -10,13 +10,15 @@ import java.awt.event.*;
 
 public class Paddle extends Rectangle{
     public double yVelocity;
-    public double paddleSpeed = 5;
+    public static final double PADDLE_ACCELERATION = 2.0;
+    public static final double DRAG = 0.9;
     public static final int PADDLE_WIDTH = 20;
     public static final int PADDLE_HEIGHT = 100;
 
+    // Stores the status of the up and down controls
     public int[] movementKeys = {0,0};
 
-    // These save the fractional components of the paddle's position
+    // Saves the fractional components of the paddle's position
     private double yRemainder;
 
     // Keeps track of which player controls the paddle - 1 is on the left and 2 is on the right
@@ -53,13 +55,10 @@ public class Paddle extends Rectangle{
             default:
                 break;
         }
-
-        changeYDirection(paddleSpeed * (movementKeys[1] - movementKeys[0]));
-        move();
     }
 
-    //called from GamePanel when any key is released (no longer being pressed down)
-    //Makes the ball stop moving in that direction
+    // Called from GamePanel when any key is released (no longer being pressed down)
+    // Sets the corresponding directions to 0 in the movementKeys array
     public void keyReleased(KeyEvent e){
         switch (playerNum) {
             case 1:
@@ -83,25 +82,19 @@ public class Paddle extends Rectangle{
             default:
                 break;
         }
-
-        changeYDirection(paddleSpeed * (movementKeys[1] - movementKeys[0]));
-        move();
-    }
-
-    //called from GamePanel whenever a mouse click is detected
-    //changes the current location of the ball to be wherever the mouse is located on the screen
-    public void mousePressed(MouseEvent e){
-        //x = e.getX();
-        //y = e.getY();
     }
 
     //called whenever the movement of the ball changes in the y-direction (up/down)
-    public void changeYDirection(double yDirection){
-        yVelocity = yDirection;
+    public void updateVelocity(double deltaY){
+        yVelocity += deltaY;
+        yVelocity *= DRAG;
     }
 
     // Updates the current location of the ball
     public void move(){
+        updateVelocity(PADDLE_ACCELERATION * (movementKeys[1] - movementKeys[0]));
+
+        // Keeps track of fractional position but moves a whole number of pixels
         yRemainder += yVelocity;
         int yMovement = (int) yRemainder;
         y += yMovement;

@@ -6,7 +6,6 @@ Description: Ball class defines the ball that bounces between the paddles.
 */
 
 import java.awt.*;
-import java.awt.event.*;
 
 public class Ball extends Rectangle{
 
@@ -14,66 +13,25 @@ public class Ball extends Rectangle{
     public double xVelocity;
     public double ballSpeed = 5; //movement speed of ball
     public static final int BALL_DIAMETER = 20; //size of ball
+    private double xRemainder; // Saves the fractional components of the ball's position
+    private double yRemainder; // Same as above
 
-    // These save the fractional components of the ball's position
-    private double xRemainder;
-    private double yRemainder;
-
-    //constructor creates ball at given location with given dimensions
+    // Constructor creates ball at given location with given dimensions
     public Ball(int x, int y){
         super(x, y, BALL_DIAMETER, BALL_DIAMETER);
     }
 
-    //called from GamePanel when any keyboard input is detected
-    //updates the direction of the ball based on user input
-    //if the keyboard input isn't any of the options (d, a, w, s), then nothing happens
-    public void keyPressed(KeyEvent e){
-        
-    }
-
-    //called from GamePanel when any key is released (no longer being pressed down)
-    //Makes the ball stop moving in that direction
-    public void keyReleased(KeyEvent e){
-        if(e.getKeyChar() == 'd'){
-            setXDirection(0);
-            move();
-        }
-
-        if(e.getKeyChar() == 'a'){
-            setXDirection(0);
-            move();
-        }
-
-        if(e.getKeyChar() == 'w'){
-            setYDirection(0);
-            move();
-        }
-
-        if(e.getKeyChar() == 's'){
-            setYDirection(0);
-            move();
-        }
-    }
-
-    //called from GamePanel whenever a mouse click is detected
-    //changes the current location of the ball to be wherever the mouse is located on the screen
-    public void mousePressed(MouseEvent e){
-        x = e.getX();
-        y = e.getY();
-    }
-
     //called whenever the movement of the ball changes in the y-direction (up/down)
-    public void setYDirection(double yDirection){
-        yVelocity = yDirection;
+    public void updateYVelocity(double newYV){
+        yVelocity = newYV;
     }
 
     //called whenever the movement of the ball changes in the x-direction (left/right)
-    public void setXDirection(double xDirection){
-        xVelocity = xDirection;
+    public void updateXVelocity(double newXV){
+        xVelocity = newXV;
     }
 
-    //called frequently from both PlayerBall class and GamePanel class
-    //updates the current location of the ball
+    // Called from both GamePanel class, updates the current location of the ball
     public void move(){
         yRemainder += yVelocity;
         int yMovement = (int) yRemainder;
@@ -86,11 +44,30 @@ public class Ball extends Rectangle{
         xRemainder -= xMovement;
     }
 
-    //called frequently from the GamePanel class
-    //draws the current location of the ball to the screen
+    // Called from the GamePanel class, draws the current location of the ball to the screen
     public void draw(Graphics g){
         g.setColor(Color.black);
         g.fillOval(x, y, BALL_DIAMETER, BALL_DIAMETER);
+    }
+
+    public void resetBall(int towards) {
+        x = GamePanel.GAME_WIDTH/2;
+        y = GamePanel.GAME_HEIGHT/2;
+
+        // Sets total velocity to a constant and calculates components using trig
+        double totalVelocity = 7;
+        double angle = Math.PI * (Math.random()/2.0 - 0.25); // Random range from -pi/4 to pi/4
+
+        switch (towards) {
+            case 1:
+                xVelocity = - totalVelocity * Math.cos(angle);
+                break;
+            case 2:
+                xVelocity = totalVelocity * Math.cos(angle);
+                break;
+        }
+        yVelocity = totalVelocity * Math.sin(angle);
+        
     }
     
 }
