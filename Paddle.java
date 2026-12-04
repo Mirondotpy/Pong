@@ -19,7 +19,7 @@ public class Paddle extends Rectangle{
     public int[] movementKeys = {0,0};
 
     // Saves the fractional components of the paddle's position
-    private double yRemainder;
+    private double yRemainder = 0;
 
     // Keeps track of which player controls the paddle - 1 is on the left and 2 is on the right
     private int playerNum;
@@ -103,7 +103,7 @@ public class Paddle extends Rectangle{
 
     // Draws the current location of the ball to the screen
     public void draw(Graphics g){
-        g.setColor(Color.black);
+        g.setColor(Color.white);
         g.fillRect(x, y, PADDLE_WIDTH, PADDLE_HEIGHT);
     }
 }

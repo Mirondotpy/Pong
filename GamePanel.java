@@ -14,7 +14,7 @@ import javax.swing.*;
 public class GamePanel extends JPanel implements Runnable, KeyListener{
 
     //dimensions of window
-    public static final int GAME_WIDTH = 1000;
+    public static final int GAME_WIDTH = 1200;
     public static final int GAME_HEIGHT = 800;
 
     public Thread gameThread;
@@ -22,12 +22,13 @@ public class GamePanel extends JPanel implements Runnable, KeyListener{
     public Graphics graphics;
     public Ball ball;
     public Paddle paddle1, paddle2;
-
+    public ScoreKeeper scoreKeeper;
 
     public GamePanel(){
         ball = new Ball(GAME_WIDTH/2, GAME_HEIGHT/2); //create the ball, set start location to middle of screen
         paddle1 = new Paddle(20, GAME_HEIGHT/2, 1);
         paddle2 = new Paddle(GAME_WIDTH - 20 - Paddle.PADDLE_WIDTH, GAME_HEIGHT/2, 2);
+        scoreKeeper = new ScoreKeeper();
 
         // Initialise the velocity of the ball and serve to player 1
         ball.resetBall(1);
@@ -48,9 +49,9 @@ public class GamePanel extends JPanel implements Runnable, KeyListener{
         gameThread.start();
     }
 
-    //paint is a method in java.awt library that we are overriding. It is a special method - it is called automatically in the background in order to update what appears in the window. You NEVER call paint() yourself
+    // Paint is a method in java.awt library that we are overriding. It is a special method - it is called automatically in the background in order to update what appears in the window. You NEVER call paint() yourself
     public void paint(Graphics g){
-        //we are using "double buffering" here - if we draw images directly onto the screen, it takes time and the human eye can actually notice flashes of lag as each pixel on the screen is drawn one at a time. Instead, we are going to draw images OFF the screen, then simply move the image on screen as needed. 
+        // We are using "double buffering" here - if we draw images directly onto the screen, it takes time and the human eye can actually notice flashes of lag as each pixel on the screen is drawn one at a time. Instead, we are going to draw images OFF the screen, then simply move the image on screen as needed. 
         image = createImage(GAME_WIDTH, GAME_HEIGHT); //draw off screen
         graphics = image.getGraphics();
         draw(graphics);//update the positions of everything on the screen 
@@ -58,11 +59,12 @@ public class GamePanel extends JPanel implements Runnable, KeyListener{
 
     }
 
-    //call the draw methods in each class to update positions as things move
+    // Call the draw methods in each class to update positions as things move
     public void draw(Graphics g){
         ball.draw(g);
         paddle1.draw(g);
         paddle2.draw(g);
+        scoreKeeper.draw(g);
     }
 
     //call the move methods in other classes to update positions
@@ -104,8 +106,10 @@ public class GamePanel extends JPanel implements Runnable, KeyListener{
                 paddle.y = GAME_HEIGHT-Paddle.PADDLE_HEIGHT;
             }
 
+            // Collision of ball with paddle
             if (ball.intersects(paddle)) {
-                ball.xVelocity = - ball.xVelocity;
+                ball.xVelocity = -ball.xVelocity;
+                ball.yVelocity += paddle.yVelocity / 2.0; // Add half of paddle's vertical velocity to the ball
             }
 
         }

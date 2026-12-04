@@ -9,12 +9,14 @@ import java.awt.*;
 
 public class Ball extends Rectangle{
 
+    public static final int BALL_DIAMETER = 20; //size of ball
+
     public double yVelocity;
     public double xVelocity;
     public double ballSpeed = 5; //movement speed of ball
-    public static final int BALL_DIAMETER = 20; //size of ball
-    private double xRemainder; // Saves the fractional components of the ball's position
-    private double yRemainder; // Same as above
+    
+    private double xRemainder = 0; // Saves the fractional components of the ball's position
+    private double yRemainder = 0; // Same as above
 
     // Constructor creates ball at given location with given dimensions
     public Ball(int x, int y){
@@ -46,7 +48,7 @@ public class Ball extends Rectangle{
 
     // Called from the GamePanel class, draws the current location of the ball to the screen
     public void draw(Graphics g){
-        g.setColor(Color.black);
+        g.setColor(Color.white);
         g.fillOval(x, y, BALL_DIAMETER, BALL_DIAMETER);
     }
 
