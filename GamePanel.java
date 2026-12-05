@@ -108,7 +108,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener{
 
             // Collision detection between paddle and ball
             if (paddle.intersects(ball)) {
-                ball.bounce(paddle.yVelocity/2.0);
+                ball.bounce(paddle);
             }
         }
     }

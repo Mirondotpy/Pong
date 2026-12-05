@@ -35,10 +35,10 @@ public class Paddle extends Rectangle{
     public void keyPressed(KeyEvent e) {
         switch (playerNum) {
             case 1:
-                if(e.getKeyChar() == 'w' || e.getKeyChar() == 'e') {
+                if(e.getKeyChar() == 'w') {
                     movementKeys[0] = 1;
                 }
-                if(e.getKeyChar() == 's' || e.getKeyChar() == 'd') {
+                if(e.getKeyChar() == 's') {
                     movementKeys[1] = 1;
                 }
                 break;
@@ -59,10 +59,10 @@ public class Paddle extends Rectangle{
     public void keyReleased(KeyEvent e){
         switch (playerNum) {
             case 1:
-                if(e.getKeyChar() == 'w' || e.getKeyChar() == 'e') {
+                if(e.getKeyChar() == 'w') {
                     movementKeys[0] = 0;
                 }
-                if(e.getKeyChar() == 's' || e.getKeyChar() == 'd') {
+                if(e.getKeyChar() == 's') {
                     movementKeys[1] = 0;
                 }
                 break;

@@ -73,9 +73,23 @@ public class Ball extends Rectangle{
         
     }
 
-    public void bounce(double addedVelocity) {
+    public void bounce(Paddle paddle) {
         xVelocity = -xVelocity * (1.0 + SPEED_SCALING); // Invert x velocity and multiply by a small amount
-        yVelocity += addedVelocity / 2.0; // Add half of paddle's y velocity to the ball
+        yVelocity += paddle.yVelocity / 2.0; // Add half of paddle's y velocity to the ball
+
+        // Don't let the y velocity get larger than twice the x velocity (equivalent to 60 degrees from horizontal)
+        if (Math.abs(yVelocity) > 2*Math.abs(xVelocity)) {
+            yVelocity = 2*Math.abs(xVelocity) * Math.signum(yVelocity); // Keep sign of y velocity but magnitude of twice x velocity
+        }
+
+        switch (paddle.playerNum) {
+            case 1:
+                x = paddle.x + Paddle.PADDLE_WIDTH;
+                break;
+            case 2:
+                x = paddle.x - BALL_DIAMETER;
+                break;
+        }
     }
     
 }

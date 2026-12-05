@@ -7,6 +7,8 @@ Description: ScoreKeeper class keeps track of score and prints it to the screen,
 import java.awt.*;
 
 public class ScoreKeeper {
+    public static final int WIN_AMOUNT = 15;
+
     private int score1 = 0, score2 = 0;
 
     public ScoreKeeper() {} // Nothing needed in constructor
@@ -42,6 +44,13 @@ public class ScoreKeeper {
             case 2:
                 score2++;
                 break;
+        }
+
+        if (score1 > WIN_AMOUNT) {
+            // Player 1 wins
+        }
+        else if (score2 > WIN_AMOUNT) {
+            // Player 2 wins
         }
     }
 }
