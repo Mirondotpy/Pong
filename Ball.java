@@ -9,7 +9,9 @@ import java.awt.*;
 
 public class Ball extends Rectangle{
 
-    public static final int BALL_DIAMETER = 20; //size of ball
+    public static final int BALL_DIAMETER = 20;
+    public static final double STARTING_VELOCITY = 5.0;
+    public static final double SPEED_SCALING = 0.05;
 
     public double yVelocity;
     public double xVelocity;
@@ -53,23 +55,27 @@ public class Ball extends Rectangle{
     }
 
     public void resetBall(int towards) {
-        x = GamePanel.GAME_WIDTH/2;
-        y = GamePanel.GAME_HEIGHT/2;
+        // Go to middle of screen
+        x = (GamePanel.GAME_WIDTH - BALL_DIAMETER)/2;
+        y = (GamePanel.GAME_HEIGHT - BALL_DIAMETER)/2;
 
-        // Sets total velocity to a constant and calculates components using trig
-        double totalVelocity = 7;
-        double angle = Math.PI * (Math.random()/2.0 - 0.25); // Random range from -pi/4 to pi/4
-
+        // Sets x velocity to a constant and towards the appropriate player
         switch (towards) {
             case 1:
-                xVelocity = - totalVelocity * Math.cos(angle);
+                xVelocity = -STARTING_VELOCITY;
                 break;
             case 2:
-                xVelocity = totalVelocity * Math.cos(angle);
+                xVelocity = STARTING_VELOCITY;
                 break;
         }
-        yVelocity = totalVelocity * Math.sin(angle);
         
+        yVelocity = 0; // Start out at perfectly horizontal
+        
+    }
+
+    public void bounce(double addedVelocity) {
+        xVelocity = -xVelocity * (1.0 + SPEED_SCALING); // Invert x velocity and multiply by a small amount
+        yVelocity += addedVelocity / 2.0; // Add half of paddle's y velocity to the ball
     }
     
 }

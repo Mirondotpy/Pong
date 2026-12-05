@@ -13,9 +13,9 @@ import javax.swing.*;
 
 public class GamePanel extends JPanel implements Runnable, KeyListener{
 
-    //dimensions of window
-    public static final int GAME_WIDTH = 1200;
-    public static final int GAME_HEIGHT = 800;
+    // Dimensions of window - fairly large with a 3:2 aspect ratio
+    public static final int GAME_WIDTH = 1080;
+    public static final int GAME_HEIGHT = 720;
 
     public Thread gameThread;
     public Image image;
@@ -25,9 +25,9 @@ public class GamePanel extends JPanel implements Runnable, KeyListener{
     public ScoreKeeper scoreKeeper;
 
     public GamePanel(){
-        ball = new Ball(GAME_WIDTH/2, GAME_HEIGHT/2); //create the ball, set start location to middle of screen
-        paddle1 = new Paddle(20, GAME_HEIGHT/2, 1);
-        paddle2 = new Paddle(GAME_WIDTH - 20 - Paddle.PADDLE_WIDTH, GAME_HEIGHT/2, 2);
+        ball = new Ball(0, 0); //create the ball at 0, 0 - location will be reset later
+        paddle1 = new Paddle(30, (GAME_HEIGHT - Paddle.PADDLE_HEIGHT)/2, 1);
+        paddle2 = new Paddle(GAME_WIDTH - 30 - Paddle.PADDLE_WIDTH, (GAME_HEIGHT - Paddle.PADDLE_HEIGHT)/2, 2);
         scoreKeeper = new ScoreKeeper();
 
         // Initialise the velocity of the ball and serve to player 1
@@ -88,12 +88,12 @@ public class GamePanel extends JPanel implements Runnable, KeyListener{
             ball.yVelocity = -ball.yVelocity;
         }
         if (ball.x <= 0) {
-            // Serve to player 1 if they just lost
-            ball.resetBall(1);
+            scoreKeeper.incrementScore(2); // Increment player 2's score
+            ball.resetBall(1); // Serve to player 1 since they just lost
         }
         if (ball.x + Ball.BALL_DIAMETER >= GAME_WIDTH) {
-            // Serve to player 2 if they just lost
-            ball.resetBall(2);
+            scoreKeeper.incrementScore(1); // Increment player 1's score
+            ball.resetBall(2); // Serve to player 2 since they just lost
         }
 
         // Collision detection between paddles and sides of screen
@@ -106,12 +106,10 @@ public class GamePanel extends JPanel implements Runnable, KeyListener{
                 paddle.y = GAME_HEIGHT-Paddle.PADDLE_HEIGHT;
             }
 
-            // Collision of ball with paddle
-            if (ball.intersects(paddle)) {
-                ball.xVelocity = -ball.xVelocity;
-                ball.yVelocity += paddle.yVelocity / 2.0; // Add half of paddle's vertical velocity to the ball
+            // Collision detection between paddle and ball
+            if (paddle.intersects(ball)) {
+                ball.bounce(paddle.yVelocity/2.0);
             }
-
         }
     }
 

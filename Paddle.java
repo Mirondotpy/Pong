@@ -12,7 +12,7 @@ public class Paddle extends Rectangle{
     public double yVelocity;
     public static final double PADDLE_ACCELERATION = 2.0;
     public static final double DRAG = 0.9;
-    public static final int PADDLE_WIDTH = 20;
+    public static final int PADDLE_WIDTH = 16;
     public static final int PADDLE_HEIGHT = 100;
 
     // Stores the status of the up and down controls
@@ -22,7 +22,7 @@ public class Paddle extends Rectangle{
     private double yRemainder = 0;
 
     // Keeps track of which player controls the paddle - 1 is on the left and 2 is on the right
-    private int playerNum;
+    public int playerNum;
 
     //constructor creates ball at given location with given dimensions
     public Paddle(int x, int y, int playerNum){
@@ -35,10 +35,10 @@ public class Paddle extends Rectangle{
     public void keyPressed(KeyEvent e) {
         switch (playerNum) {
             case 1:
-                if(e.getKeyChar() == 'w') {
+                if(e.getKeyChar() == 'w' || e.getKeyChar() == 'e') {
                     movementKeys[0] = 1;
                 }
-                if(e.getKeyChar() == 's') {
+                if(e.getKeyChar() == 's' || e.getKeyChar() == 'd') {
                     movementKeys[1] = 1;
                 }
                 break;
@@ -50,9 +50,6 @@ public class Paddle extends Rectangle{
                 if(e.getKeyCode() == KeyEvent.VK_DOWN) {
                     movementKeys[1] = 1;
                 }
-                break;
-
-            default:
                 break;
         }
     }
@@ -62,10 +59,10 @@ public class Paddle extends Rectangle{
     public void keyReleased(KeyEvent e){
         switch (playerNum) {
             case 1:
-                if(e.getKeyChar() == 'w') {
+                if(e.getKeyChar() == 'w' || e.getKeyChar() == 'e') {
                     movementKeys[0] = 0;
                 }
-                if(e.getKeyChar() == 's') {
+                if(e.getKeyChar() == 's' || e.getKeyChar() == 'd') {
                     movementKeys[1] = 0;
                 }
                 break;
@@ -77,9 +74,6 @@ public class Paddle extends Rectangle{
                 if(e.getKeyCode() == KeyEvent.VK_DOWN) {
                     movementKeys[1] = 0;
                 }
-                break;
-
-            default:
                 break;
         }
     }

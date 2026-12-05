@@ -7,7 +7,7 @@ Description: ScoreKeeper class keeps track of score and prints it to the screen,
 import java.awt.*;
 
 public class ScoreKeeper {
-    public int score1 = 0, score2 = 0;
+    private int score1 = 0, score2 = 0;
 
     public ScoreKeeper() {} // Nothing needed in constructor
 
@@ -28,9 +28,20 @@ public class ScoreKeeper {
         
         // Display scores on the appropriate size of the "net"
         display = String.valueOf(score1);
-        g.drawString(display, GamePanel.GAME_WIDTH/2 - metrics.stringWidth(display)*2, fontSize); // I'm multiplying the string's width by 2 to account for the origin being at the left
+        g.drawString(display, GamePanel.GAME_WIDTH/2 - metrics.stringWidth(display) - fontSize, fontSize); // I'm multiplying the string's width by 2 to account for the origin being at the left
 
         display = String.valueOf(score2);
-        g.drawString(display, GamePanel.GAME_WIDTH/2 + metrics.stringWidth(display), fontSize);
+        g.drawString(display, GamePanel.GAME_WIDTH/2 + fontSize, fontSize);
+    }
+
+    public void incrementScore(int player) {
+        switch (player) {
+            case 1:
+                score1++;
+                break;
+            case 2:
+                score2++;
+                break;
+        }
     }
 }
