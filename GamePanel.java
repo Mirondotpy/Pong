@@ -26,7 +26,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener{
 
     public GamePanel(){
         ball = new Ball(0, 0); //create the ball at 0, 0 - location will be reset later
-        paddle1 = new Paddle(30, (GAME_HEIGHT - Paddle.PADDLE_HEIGHT)/2, 1, true);
+        paddle1 = new Paddle(30, (GAME_HEIGHT - Paddle.PADDLE_HEIGHT)/2, 1, false);
         paddle2 = new Paddle(GAME_WIDTH - 30 - Paddle.PADDLE_WIDTH, (GAME_HEIGHT - Paddle.PADDLE_HEIGHT)/2, 2, false);
         scoreKeeper = new ScoreKeeper();
 
