@@ -11,7 +11,7 @@ public class Ball extends Rectangle{
 
     public static final int BALL_DIAMETER = 20;
     public static final double STARTING_VELOCITY = 5.0;
-    public static final double HIT_MODIFIER = 0.;
+    public static final double HIT_MODIFIER = 0.2;
 
     public double yVelocity;
     public double xVelocity;

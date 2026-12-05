@@ -92,9 +92,7 @@ public class Paddle extends Rectangle{
     // Updates the current location of the ball
     public void move(double ballY){
         if (computerControlled) {
-            updateVelocity(PADDLE_ACCELERATION  * 
-                ((ballY+Ball.BALL_DIAMETER/2 > y+PADDLE_HEIGHT/2 ? 1 : 0) - (ballY+Ball.BALL_DIAMETER/2 < y+PADDLE_HEIGHT/2 ? 1 : 0))
-            ); // Use 60% of the acceleration for the AI to make it actually beatable
+            updateVelocity(PADDLE_ACCELERATION  * ((ballY+Ball.BALL_DIAMETER/2 > y+PADDLE_HEIGHT/2 ? 1 : 0) - (ballY+Ball.BALL_DIAMETER/2 < y+PADDLE_HEIGHT/2 ? 1 : 0)));
         } else {
             updateVelocity(PADDLE_ACCELERATION * (movementKeys[1] - movementKeys[0]));
         }

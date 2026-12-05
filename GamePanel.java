@@ -11,30 +11,43 @@ import java.awt.*;
 import java.awt.event.*;
 import javax.swing.*;
 
-public class GamePanel extends JPanel implements Runnable, KeyListener{
+public class GamePanel extends JPanel implements Runnable, KeyListener, ActionListener{
 
     // Dimensions of window - fairly large with a 3:2 aspect ratio
     public static final int GAME_WIDTH = 1080;
     public static final int GAME_HEIGHT = 720;
 
     public Thread gameThread;
-    public Image image;
-    public Graphics graphics;
     public Ball ball;
     public Paddle paddle1, paddle2;
     public ScoreKeeper scoreKeeper;
+    public JButton startButton;
+
+    public String gameState = "start";
 
     public GamePanel(){
-        ball = new Ball(0, 0); //create the ball at 0, 0 - location will be reset later
+        ball = new Ball(0, 0); // Create the ball at 0, 0
+        ball.resetBall((int)(Math.random()*2+1)); // Set the ball's location to the centre, initialise its velocity, and serve to a random player
+
         paddle1 = new Paddle(30, (GAME_HEIGHT - Paddle.PADDLE_HEIGHT)/2, 1, false);
         paddle2 = new Paddle(GAME_WIDTH - 30 - Paddle.PADDLE_WIDTH, (GAME_HEIGHT - Paddle.PADDLE_HEIGHT)/2, 2, false);
         scoreKeeper = new ScoreKeeper();
 
-        // Initialise the velocity of the ball and serve to player 1
-        ball.resetBall((int)(Math.random()*2+1));
+        startButton = new JButton("START"); // Create the start button
+        startButton.setBounds(GAME_WIDTH/2 - 120, GAME_HEIGHT/2 - 40, 200, 80);
+        startButton.setFont(new Font("SansSerif", Font.BOLD, 48));
+        startButton.setVisible(gameState.equals("start"));
+        startButton.setBackground(Color.white);
+        startButton.addActionListener(e -> {
+            gameState = "play";
+            startButton.setVisible(gameState.equals("start"));
+        });
+        this.add(startButton);
 
-        this.setFocusable(true); //make everything in this class appear on the screen
-        this.addKeyListener(this); //start listening for keyboard input
+        this.setLayout(null); // Allow manual positioning
+        this.setBackground(Color.black); // Black background
+        this.setFocusable(true); // Make everything in this class appear on the screen
+        this.addKeyListener(this); // Start listening for keyboard input
 
         // Add the MousePressed method from the MouseAdapter - by doing this we can listen for mouse input. We do this differently from the KeyListener because MouseAdapter has SEVEN mandatory methods - we only need one of them, and we don't want to make 6 empty methods
         addMouseListener(new MouseAdapter() {
@@ -44,27 +57,43 @@ public class GamePanel extends JPanel implements Runnable, KeyListener{
         });
         this.setPreferredSize(new Dimension(GAME_WIDTH, GAME_HEIGHT));
 
-        //make this class run at the same time as other classes (without this each class would "pause" while another class runs). By using threading we can remove lag, and also allows us to do features like display timers in real time!
+        // Use threading to make the game run more smoothly - this class runs independantly of the others
         gameThread = new Thread(this);
         gameThread.start();
     }
 
-    // Paint is a method in java.awt library that we are overriding. It is a special method - it is called automatically in the background in order to update what appears in the window. You NEVER call paint() yourself
-    public void paint(Graphics g){
-        // We are using "double buffering" here - if we draw images directly onto the screen, it takes time and the human eye can actually notice flashes of lag as each pixel on the screen is drawn one at a time. Instead, we are going to draw images OFF the screen, then simply move the image on screen as needed. 
-        image = createImage(GAME_WIDTH, GAME_HEIGHT); //draw off screen
-        graphics = image.getGraphics();
-        draw(graphics);//update the positions of everything on the screen 
-        g.drawImage(image, 0, 0, this); //move the image on the screen
+    // paintComponenet is a built-in method and uses double buffering automatically
+    protected void paintComponent(Graphics g){
+        super.paintComponent(g);
+        
+        draw(g); // Draw all the objects on the screen after the screen is drawn
 
     }
 
     // Call the draw methods in each class to update positions as things move
     public void draw(Graphics g){
-        ball.draw(g);
-        paddle1.draw(g);
-        paddle2.draw(g);
-        scoreKeeper.draw(g);
+        switch (gameState) {
+            case "start":
+                
+                break;
+
+            case "play":
+                ball.draw(g);
+                paddle1.draw(g);
+                paddle2.draw(g);
+                scoreKeeper.draw(g);
+                break;
+
+            case "end":
+                ball.draw(g);
+                paddle1.draw(g);
+                paddle2.draw(g);
+                scoreKeeper.draw(g);
+                break;
+
+            default:
+                break;
+        }
     }
 
     //call the move methods in other classes to update positions
@@ -113,44 +142,61 @@ public class GamePanel extends JPanel implements Runnable, KeyListener{
         }
     }
 
-    //run() method is what makes the game continue running without end. It calls other methods to move objects,  check for collision, and update the screen
+    // Runs the game, called automatically by implementing Runnable
     public void run(){
-        //the CPU runs our game code too quickly - we need to slow it down! The following lines of code "force" the computer to get stuck in a loop for short intervals between calling other methods to update the screen. 
+        // These make sure that the frame rate is clamped at 60 fps
         long lastTime = System.nanoTime();
-        double amountOfTicks = 60;
-        double ns = 1000000000/amountOfTicks;
+        double frameRate = 60;
+        double ns = 1000000000/frameRate;
         double delta = 0;
         long now;
 
-        while(true){ //this is the infinite game loop
+        while(true){ // Game loop
             now = System.nanoTime();
             delta = delta + (now-lastTime)/ns;
             lastTime = now;
 
-            //only move objects around and update screen if enough time has passed
+            // Only move objects around and update screen if enough time has passed
             if(delta >= 1){
-                move();
-                checkCollision();
+                switch (gameState) {
+                    case "start":
+                        
+                        break;
+                    
+                    case "play":
+                        move();
+                        checkCollision();
+                        break;
+                    
+                    case "end":
+
+                        break;
+
+                    default:
+                        break;
+                }
+
+                // The screen always needs to be repainted every frame
                 repaint();
                 delta--;
             }
         }
     }
 
-    //if a key is pressed, we'll send it over to the PlayerBall class for processing
+    // Key pressed event - sent over to both paddles
     public void keyPressed(KeyEvent e){
         paddle1.keyPressed(e);
         paddle2.keyPressed(e);
     }
 
-    //if a key is released, we'll send it over to the PlayerBall class for processing
+    // Key released event - sent over to both paddles
     public void keyReleased(KeyEvent e){
         paddle1.keyReleased(e);
         paddle2.keyReleased(e);
     }
 
-    //left empty because we don't need it; must be here because it is required to be overridded by the KeyListener interface
-    public void keyTyped(KeyEvent e){
+    // Key typed event is empty because it's required but unused
+    public void keyTyped(KeyEvent e){}
 
-    }
+    public void actionPerformed(ActionEvent e) {}
 }
