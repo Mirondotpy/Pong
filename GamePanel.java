@@ -26,12 +26,12 @@ public class GamePanel extends JPanel implements Runnable, KeyListener{
 
     public GamePanel(){
         ball = new Ball(0, 0); //create the ball at 0, 0 - location will be reset later
-        paddle1 = new Paddle(30, (GAME_HEIGHT - Paddle.PADDLE_HEIGHT)/2, 1);
-        paddle2 = new Paddle(GAME_WIDTH - 30 - Paddle.PADDLE_WIDTH, (GAME_HEIGHT - Paddle.PADDLE_HEIGHT)/2, 2);
+        paddle1 = new Paddle(30, (GAME_HEIGHT - Paddle.PADDLE_HEIGHT)/2, 1, true);
+        paddle2 = new Paddle(GAME_WIDTH - 30 - Paddle.PADDLE_WIDTH, (GAME_HEIGHT - Paddle.PADDLE_HEIGHT)/2, 2, false);
         scoreKeeper = new ScoreKeeper();
 
         // Initialise the velocity of the ball and serve to player 1
-        ball.resetBall(1);
+        ball.resetBall((int)(Math.random()*2+1));
 
         this.setFocusable(true); //make everything in this class appear on the screen
         this.addKeyListener(this); //start listening for keyboard input
@@ -71,8 +71,8 @@ public class GamePanel extends JPanel implements Runnable, KeyListener{
     //this method is constantly called from run(). By doing this, movements appear fluid and natural. If we take this out the movements appear sluggish and laggy
     public void move(){
         ball.move();
-        paddle1.move();
-        paddle2.move();
+        paddle1.move(ball.y); // Passes the ball y position for AI mode
+        paddle2.move(ball.y);
     }
 
     //handles all collision detection and responds accordingly

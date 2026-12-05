@@ -11,7 +11,7 @@ public class Ball extends Rectangle{
 
     public static final int BALL_DIAMETER = 20;
     public static final double STARTING_VELOCITY = 5.0;
-    public static final double HIT_MODIFIER = 0.2;
+    public static final double HIT_MODIFIER = 0.;
 
     public double yVelocity;
     public double xVelocity;
@@ -69,8 +69,8 @@ public class Ball extends Rectangle{
                 break;
         }
         
-        yVelocity = 0; // Start out at perfectly horizontal
-        
+        // Start out with a random y velocity
+        yVelocity = STARTING_VELOCITY * (Math.random() - 0.5);  
     }
 
     public void bounce(Paddle paddle) {
@@ -82,7 +82,7 @@ public class Ball extends Rectangle{
             yVelocity = 2*Math.abs(xVelocity) * Math.signum(yVelocity); // Keep sign of y velocity but magnitude of twice x velocity
         }
 
-        switch (paddle.playerNum) {
+        switch (paddle.getPlayerNum()) {
             case 1:
                 x = paddle.x + Paddle.PADDLE_WIDTH;
                 break;

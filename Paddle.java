@@ -16,18 +16,19 @@ public class Paddle extends Rectangle{
     public static final int PADDLE_HEIGHT = 100;
 
     // Stores the status of the up and down controls
-    public int[] movementKeys = {0,0};
+    private int[] movementKeys = {0,0};
 
     // Saves the fractional components of the paddle's position
     private double yRemainder = 0;
-
-    // Keeps track of which player controls the paddle - 1 is on the left and 2 is on the right
-    public int playerNum;
+    
+    private int playerNum; // Keeps track of which player controls the paddle - 1 is on the left and 2 is on the right
+    private boolean computerControlled;
 
     //constructor creates ball at given location with given dimensions
-    public Paddle(int x, int y, int playerNum){
+    public Paddle(int x, int y, int playerNum, boolean computerControlled){
         super(x, y, PADDLE_WIDTH, PADDLE_HEIGHT);
         this.playerNum = playerNum;
+        this.computerControlled = computerControlled;
     }
 
     // Called from GamePanel when any keyboard input is detected
@@ -84,9 +85,19 @@ public class Paddle extends Rectangle{
         yVelocity *= DRAG;
     }
 
+    public int getPlayerNum() {
+        return playerNum;
+    }
+
     // Updates the current location of the ball
-    public void move(){
-        updateVelocity(PADDLE_ACCELERATION * (movementKeys[1] - movementKeys[0]));
+    public void move(double ballY){
+        if (computerControlled) {
+            updateVelocity(PADDLE_ACCELERATION  * 
+                ((ballY+Ball.BALL_DIAMETER/2 > y+PADDLE_HEIGHT/2 ? 1 : 0) - (ballY+Ball.BALL_DIAMETER/2 < y+PADDLE_HEIGHT/2 ? 1 : 0))
+            ); // Use 60% of the acceleration for the AI to make it actually beatable
+        } else {
+            updateVelocity(PADDLE_ACCELERATION * (movementKeys[1] - movementKeys[0]));
+        }
 
         // Keeps track of fractional position but moves a whole number of pixels
         yRemainder += yVelocity;
