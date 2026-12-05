@@ -11,7 +11,7 @@ public class Ball extends Rectangle{
 
     public static final int BALL_DIAMETER = 20;
     public static final double STARTING_VELOCITY = 5.0;
-    public static final double SPEED_SCALING = 0.05;
+    public static final double HIT_MODIFIER = 0.2;
 
     public double yVelocity;
     public double xVelocity;
@@ -74,7 +74,7 @@ public class Ball extends Rectangle{
     }
 
     public void bounce(Paddle paddle) {
-        xVelocity = -xVelocity * (1.0 + SPEED_SCALING); // Invert x velocity and multiply by a small amount
+        xVelocity = -(xVelocity + HIT_MODIFIER*Math.signum(xVelocity)); // Invert x velocity and add a small amount
         yVelocity += paddle.yVelocity / 2.0; // Add half of paddle's y velocity to the ball
 
         // Don't let the y velocity get larger than twice the x velocity (equivalent to 60 degrees from horizontal)
