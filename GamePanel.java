@@ -22,44 +22,75 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
     public Paddle paddle1, paddle2;
     public ScoreKeeper scoreKeeper;
     public JButton startButton;
+    public JButton modeButton;
+    public JButton reseButton;
 
     public String gameState = "start";
+    public boolean player2Computer = true;
 
     public GamePanel(){
         ball = new Ball(0, 0); // Create the ball at 0, 0
         ball.resetBall((int)(Math.random()*2+1)); // Set the ball's location to the centre, initialise its velocity, and serve to a random player
 
         paddle1 = new Paddle(30, (GAME_HEIGHT - Paddle.PADDLE_HEIGHT)/2, 1, false);
-        paddle2 = new Paddle(GAME_WIDTH - 30 - Paddle.PADDLE_WIDTH, (GAME_HEIGHT - Paddle.PADDLE_HEIGHT)/2, 2, false);
+        paddle2 = new Paddle(GAME_WIDTH - 30 - Paddle.PADDLE_WIDTH, (GAME_HEIGHT - Paddle.PADDLE_HEIGHT)/2, 2, true);
         scoreKeeper = new ScoreKeeper();
 
-        startButton = new JButton("START"); // Create the start button
-        startButton.setBounds(GAME_WIDTH/2 - 120, GAME_HEIGHT/2 - 40, 200, 80);
-        startButton.setFont(new Font("SansSerif", Font.BOLD, 48));
-        startButton.setVisible(gameState.equals("start"));
-        startButton.setBackground(Color.white);
-        startButton.addActionListener(e -> {
-            gameState = "play";
-            startButton.setVisible(gameState.equals("start"));
-        });
-        this.add(startButton);
+        initialiseButtons();
 
         this.setLayout(null); // Allow manual positioning
         this.setBackground(Color.black); // Black background
         this.setFocusable(true); // Make everything in this class appear on the screen
         this.addKeyListener(this); // Start listening for keyboard input
 
-        // Add the MousePressed method from the MouseAdapter - by doing this we can listen for mouse input. We do this differently from the KeyListener because MouseAdapter has SEVEN mandatory methods - we only need one of them, and we don't want to make 6 empty methods
-        addMouseListener(new MouseAdapter() {
-            public void mousePressed(MouseEvent e) {
-                // Nothing for now
-            }
-        });
         this.setPreferredSize(new Dimension(GAME_WIDTH, GAME_HEIGHT));
 
         // Use threading to make the game run more smoothly - this class runs independantly of the others
         gameThread = new Thread(this);
         gameThread.start();
+    }
+
+    public void initialiseButtons() {
+        // Start button starts the game
+        startButton = new JButton("START");
+        startButton.setBounds(GAME_WIDTH/2 - 120, GAME_HEIGHT/2 - 80, 240, 80);
+        startButton.setFont(new Font("SansSerif", Font.BOLD, 48));
+        startButton.setVisible(gameState.equals("start"));
+        startButton.setBackground(Color.white);
+        startButton.addActionListener(e -> { // I'm using a lambda function to implement simple events
+            gameState = "play";
+            paddle2.setBot(player2Computer);
+        });
+        this.add(startButton);
+
+        // Mode button switches between single and multiplayer
+        modeButton = new JButton("Singleplayer");
+        modeButton.setBounds(GAME_WIDTH/2 - 120, GAME_HEIGHT/2 + 40, 240, 80);
+        modeButton.setFont(new Font("SansSerif", Font.BOLD, 32));
+        modeButton.setVisible(gameState.equals("start"));
+        modeButton.setBackground(Color.white);
+        modeButton.addActionListener(e -> {
+            // Toggles player 2 from player to computer and updates the button's text accordingly
+            player2Computer = !player2Computer;
+            if (player2Computer) {
+                modeButton.setText("Singleplayer");
+            }
+            else {
+                modeButton.setText("Multiplayer");
+            }
+        });
+        this.add(modeButton);
+
+        // Start button starts the game
+        reseButton = new JButton("Home");
+        reseButton.setBounds(GAME_WIDTH/2 - 120, GAME_HEIGHT/2 + 40, 240, 80);
+        reseButton.setFont(new Font("SansSerif", Font.BOLD, 48));
+        reseButton.setVisible(gameState.equals("start"));
+        reseButton.setBackground(Color.white);
+        reseButton.addActionListener(e -> { // I'm using a lambda function to implement simple events
+            gameState = "start";
+        });
+        this.add(reseButton);
     }
 
     // paintComponenet is a built-in method and uses double buffering automatically
@@ -70,37 +101,55 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
 
     }
 
+    // Controls when each button is visible, called from draw
+    public void setButtonVisibility() {
+        // Menu buttons become visible only when game state is start
+        for (JButton button : new JButton[] {startButton, modeButton}) {
+            button.setVisible(gameState.equals("start"));
+        }
+        reseButton.setVisible(gameState.equals("end"));
+    }
+
     // Call the draw methods in each class to update positions as things move
-    public void draw(Graphics g){
+    public void draw(Graphics g) {
         switch (gameState) {
             case "start":
-                
+                // Draw the word Pong in large font at the top
+                Font font = new Font("SansSerif", Font.BOLD, 120);
+                g.setFont(font);
+                FontMetrics metrics = g.getFontMetrics(font);
+                g.setColor(Color.white);
+                g.drawString("Pong", (GAME_WIDTH - metrics.stringWidth("Pong"))/2, 120);
                 break;
 
             case "play":
+                // Draw the game objects
                 ball.draw(g);
                 paddle1.draw(g);
                 paddle2.draw(g);
-                scoreKeeper.draw(g);
+                scoreKeeper.draw(g, false);
                 break;
 
             case "end":
+                // Draw the game objects
                 ball.draw(g);
                 paddle1.draw(g);
                 paddle2.draw(g);
-                scoreKeeper.draw(g);
+                scoreKeeper.draw(g, true); // Game over is set to true
                 break;
 
             default:
                 break;
         }
+
+        // Shows buttons based on game state
+        setButtonVisibility();
     }
 
-    //call the move methods in other classes to update positions
-    //this method is constantly called from run(). By doing this, movements appear fluid and natural. If we take this out the movements appear sluggish and laggy
+    // Called every frame from run(), moves the paddles and ball
     public void move(){
         ball.move();
-        paddle1.move(ball.y); // Passes the ball y position for AI mode
+        paddle1.move(ball.y); // Passes the ball y position use by the bot
         paddle2.move(ball.y);
     }
 
@@ -117,12 +166,20 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
             ball.yVelocity = -ball.yVelocity;
         }
         if (ball.x <= 0) {
-            scoreKeeper.incrementScore(2); // Increment player 2's score
-            ball.resetBall(1); // Serve to player 1 since they just lost
+            if (scoreKeeper.incrementScore(2)) {
+                gameState = "end"; // End the game since player 2 won
+            }
+            else {
+                ball.resetBall(1); // Serve to player 1 since they lost the rally
+            }
         }
         if (ball.x + Ball.BALL_DIAMETER >= GAME_WIDTH) {
-            scoreKeeper.incrementScore(1); // Increment player 1's score
-            ball.resetBall(2); // Serve to player 2 since they just lost
+            if (scoreKeeper.incrementScore(1)) {
+                gameState = "end"; // End the game since player 2 won
+            }
+            else {
+                ball.resetBall(2); // Serve to player 2 since they lost the rally
+            }
         }
 
         // Collision detection between paddles and sides of screen
@@ -130,9 +187,11 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
         for (Paddle paddle : new Paddle[] {paddle1, paddle2}) {
             if (paddle.y <= 0) {
                 paddle.y = 0;
+                paddle.yVelocity = 0;
             }
             if (paddle.y >= GAME_HEIGHT - Paddle.PADDLE_HEIGHT) {
                 paddle.y = GAME_HEIGHT-Paddle.PADDLE_HEIGHT;
+                paddle.yVelocity = 0;
             }
 
             // Collision detection between paddle and ball
@@ -158,22 +217,10 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
 
             // Only move objects around and update screen if enough time has passed
             if(delta >= 1){
-                switch (gameState) {
-                    case "start":
-                        
-                        break;
-                    
-                    case "play":
-                        move();
-                        checkCollision();
-                        break;
-                    
-                    case "end":
-
-                        break;
-
-                    default:
-                        break;
+                // Paddle and ball only need to be moved if the game is running
+                if (gameState.equals("play")) {
+                    move();
+                    checkCollision();
                 }
 
                 // The screen always needs to be repainted every frame

@@ -79,14 +79,19 @@ public class Paddle extends Rectangle{
         }
     }
 
-    //called whenever the movement of the ball changes in the y-direction (up/down)
+    // Called whenever the movement of the ball changes in the y-direction (up/down)
     public void updateVelocity(double deltaY){
         yVelocity += deltaY;
         yVelocity *= DRAG;
     }
 
+    // Returns private player number
     public int getPlayerNum() {
         return playerNum;
+    }
+
+    public void setBot(boolean computer) {
+        computerControlled = computer;
     }
 
     // Updates the current location of the ball

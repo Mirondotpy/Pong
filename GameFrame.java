@@ -14,7 +14,7 @@ public class GameFrame extends JFrame{
     public GameFrame(){
         panel = new GamePanel(); // Run GamePanel constructor
         this.add(panel);
-        this.setTitle("Pong"); // Set title for frame
+        this.setTitle("Miron's Pong"); // Set title for frame
         this.setResizable(false); // Frame can't change size
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE); // X button will stop program execution
         this.pack(); // Makes components fit in window - don't need to set JFrame size, as it will adjust accordingly
