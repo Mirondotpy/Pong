@@ -29,12 +29,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
     public boolean player2Computer = true;
 
     public GamePanel(){
-        ball = new Ball(0, 0); // Create the ball at 0, 0
-        ball.resetBall((int)(Math.random()*2+1)); // Set the ball's location to the centre, initialise its velocity, and serve to a random player
-
-        paddle1 = new Paddle(30, (GAME_HEIGHT - Paddle.PADDLE_HEIGHT)/2, 1, false);
-        paddle2 = new Paddle(GAME_WIDTH - 30 - Paddle.PADDLE_WIDTH, (GAME_HEIGHT - Paddle.PADDLE_HEIGHT)/2, 2, true);
-        scoreKeeper = new ScoreKeeper();
+        resetGame();
 
         initialiseButtons();
 
@@ -60,6 +55,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
         startButton.addActionListener(e -> { // I'm using a lambda function to implement simple events
             gameState = "play";
             paddle2.setBot(player2Computer);
+            resetGame();
         });
         this.add(startButton);
 
@@ -81,7 +77,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
         });
         this.add(modeButton);
 
-        // Start button starts the game
+        // Reset button goes back to menu
         reseButton = new JButton("Home");
         reseButton.setBounds(GAME_WIDTH/2 - 120, GAME_HEIGHT/2 + 40, 240, 80);
         reseButton.setFont(new Font("SansSerif", Font.BOLD, 48));
@@ -151,6 +147,15 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
         ball.move();
         paddle1.move(ball.y); // Passes the ball y position use by the bot
         paddle2.move(ball.y);
+    }
+
+    public void resetGame() {
+        ball = new Ball(0, 0); // Create the ball at 0, 0
+        ball.resetBall((int)(Math.random()*2+1)); // Set the ball's location to the centre, initialise its velocity, and serve to a random player
+
+        paddle1 = new Paddle(30, (GAME_HEIGHT - Paddle.PADDLE_HEIGHT)/2, 1, false);
+        paddle2 = new Paddle(GAME_WIDTH - 30 - Paddle.PADDLE_WIDTH, (GAME_HEIGHT - Paddle.PADDLE_HEIGHT)/2, 2, true);
+        scoreKeeper = new ScoreKeeper();
     }
 
     //handles all collision detection and responds accordingly
