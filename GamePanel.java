@@ -23,7 +23,8 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
     public ScoreKeeper scoreKeeper;
     public JButton startButton;
     public JButton modeButton;
-    public JButton reseButton;
+    public JButton homeButton;
+    public JButton playAgainButton;
 
     public String gameState = "start";
     public boolean player2Computer = true;
@@ -46,25 +47,29 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
     }
 
     public void initialiseButtons() {
-        // Start button starts the game
         startButton = new JButton("START");
+        modeButton = new JButton("Singleplayer");
+        homeButton = new JButton("Home");
+        playAgainButton = new JButton("Play Again");
+        
+        // Loop over all the buttons to implement common features without reusing code
+        for (JButton button : new JButton[] {startButton, modeButton, homeButton, playAgainButton}) {
+            button.setFocusPainted(false); // Remove the click border
+            button.setBackground(Color.white);
+            button.setFont(new Font("SansSerif", Font.BOLD, 32));
+            
+            this.add(button); // Add the button to the JPanel
+        }
+
+        // Start button starts the game
         startButton.setBounds(GAME_WIDTH/2 - 120, GAME_HEIGHT/2 - 80, 240, 80);
-        startButton.setFont(new Font("SansSerif", Font.BOLD, 48));
-        startButton.setVisible(gameState.equals("start"));
-        startButton.setBackground(Color.white);
         startButton.addActionListener(e -> { // I'm using a lambda function to implement simple events
             gameState = "play";
-            paddle2.setBot(player2Computer);
             resetGame();
         });
-        this.add(startButton);
 
         // Mode button switches between single and multiplayer
-        modeButton = new JButton("Singleplayer");
         modeButton.setBounds(GAME_WIDTH/2 - 120, GAME_HEIGHT/2 + 40, 240, 80);
-        modeButton.setFont(new Font("SansSerif", Font.BOLD, 32));
-        modeButton.setVisible(gameState.equals("start"));
-        modeButton.setBackground(Color.white);
         modeButton.addActionListener(e -> {
             // Toggles player 2 from player to computer and updates the button's text accordingly
             player2Computer = !player2Computer;
@@ -75,21 +80,23 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
                 modeButton.setText("Multiplayer");
             }
         });
-        this.add(modeButton);
 
-        // Reset button goes back to menu
-        reseButton = new JButton("Home");
-        reseButton.setBounds(GAME_WIDTH/2 - 120, GAME_HEIGHT/2 + 40, 240, 80);
-        reseButton.setFont(new Font("SansSerif", Font.BOLD, 48));
-        reseButton.setVisible(gameState.equals("start"));
-        reseButton.setBackground(Color.white);
-        reseButton.addActionListener(e -> { // I'm using a lambda function to implement simple events
+        // Home button goes back to menu
+        homeButton.setBounds(GAME_WIDTH/2 - 120, GAME_HEIGHT/2 + 120, 240, 80);
+        homeButton.addActionListener(e -> {
             gameState = "start";
         });
-        this.add(reseButton);
+
+        // Play again button starts the game again
+        playAgainButton.setBounds(GAME_WIDTH/2 - 120, GAME_HEIGHT/2 + 40, 240, 80);
+        playAgainButton.addActionListener(e -> {
+            gameState = "play";
+            resetGame();
+        }); 
+
     }
 
-    // paintComponenet is a built-in method and uses double buffering automatically
+    // paintComponent is a built-in method and uses double buffering automatically
     protected void paintComponent(Graphics g){
         super.paintComponent(g);
         
@@ -103,7 +110,11 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
         for (JButton button : new JButton[] {startButton, modeButton}) {
             button.setVisible(gameState.equals("start"));
         }
-        reseButton.setVisible(gameState.equals("end"));
+
+        // Play again and home buttons become visible at the end of a game
+        for (JButton button : new JButton[] {homeButton, playAgainButton}) {
+            button.setVisible(gameState.equals("end"));
+        }
     }
 
     // Call the draw methods in each class to update positions as things move
@@ -154,7 +165,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
         ball.resetBall((int)(Math.random()*2+1)); // Set the ball's location to the centre, initialise its velocity, and serve to a random player
 
         paddle1 = new Paddle(30, (GAME_HEIGHT - Paddle.PADDLE_HEIGHT)/2, 1, false);
-        paddle2 = new Paddle(GAME_WIDTH - 30 - Paddle.PADDLE_WIDTH, (GAME_HEIGHT - Paddle.PADDLE_HEIGHT)/2, 2, true);
+        paddle2 = new Paddle(GAME_WIDTH - 30 - Paddle.PADDLE_WIDTH, (GAME_HEIGHT - Paddle.PADDLE_HEIGHT)/2, 2, player2Computer);
         scoreKeeper = new ScoreKeeper();
     }
 
@@ -250,5 +261,6 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
     // Key typed event is empty because it's required but unused
     public void keyTyped(KeyEvent e){}
 
+    // Same thing for action performed, since it's implemented individually for each button
     public void actionPerformed(ActionEvent e) {}
 }
