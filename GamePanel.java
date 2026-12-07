@@ -88,7 +88,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
         });
 
         // Play again button starts the game again
-        playAgainButton.setBounds(GAME_WIDTH/2 - 120, GAME_HEIGHT/2 + 40, 240, 80);
+        playAgainButton.setBounds(GAME_WIDTH/2 - 120, GAME_HEIGHT/2 + 20, 240, 80);
         playAgainButton.addActionListener(e -> {
             gameState = "play";
             resetGame();

@@ -45,7 +45,7 @@ public class ScoreKeeper {
             else {
                 display = String.valueOf("Player 2 Wins!");
             }
-            g.drawString(display, (GamePanel.GAME_WIDTH - metrics.stringWidth(display))/2, GamePanel.GAME_HEIGHT/2);
+            g.drawString(display, (GamePanel.GAME_WIDTH - metrics.stringWidth(display))/2, GamePanel.GAME_HEIGHT/2 - 20);
         }
     }
 
