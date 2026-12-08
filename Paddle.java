@@ -60,16 +60,16 @@ public class Paddle extends Rectangle{
     public void keyReleased(KeyEvent e){
         switch (playerNum) {
             case 1:
-                if(e.getKeyChar() == 'w') {
+                if(e.getKeyCode() == KeyEvent.VK_W) { // Using key event constants ignores case
                     movementKeys[0] = 0;
                 }
-                if(e.getKeyChar() == 's') {
+                if(e.getKeyCode() == KeyEvent.VK_S) {
                     movementKeys[1] = 0;
                 }
                 break;
         
             case 2:
-                if(e.getKeyCode() == KeyEvent.VK_UP) {
+                if(e.getKeyCode() == KeyEvent.VK_UP) { // Key event constants are required for non-printing keys
                     movementKeys[0] = 0;
                 }
                 if(e.getKeyCode() == KeyEvent.VK_DOWN) {
@@ -97,8 +97,10 @@ public class Paddle extends Rectangle{
     // Updates the current location of the ball
     public void move(double ballY){
         if (computerControlled) {
+            // Accelerate based on whether the ball is above or below if computer-controlled
             updateVelocity(PADDLE_ACCELERATION  * ((ballY+Ball.BALL_DIAMETER/2 > y+PADDLE_HEIGHT/2 ? 1 : 0) - (ballY+Ball.BALL_DIAMETER/2 < y+PADDLE_HEIGHT/2 ? 1 : 0)));
         } else {
+            // Accelerate based on movement keys if player-controlled
             updateVelocity(PADDLE_ACCELERATION * (movementKeys[1] - movementKeys[0]));
         }
 

@@ -9,6 +9,8 @@ import java.awt.*;
 public class ScoreKeeper {
     public static final int WIN_AMOUNT = 10;
 
+    public String scoreMode = "points";
+
     private int score1 = 0, score2 = 0;
 
     public ScoreKeeper() {} // Nothing needed in constructor

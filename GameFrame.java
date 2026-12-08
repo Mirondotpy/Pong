@@ -7,7 +7,7 @@ Description: GameFrame creates the game window and runs the constructor in GameP
 
 import javax.swing.*;
 
-public class GameFrame extends JFrame{
+public class GameFrame extends JFrame {
 
     GamePanel panel;
 
@@ -21,5 +21,4 @@ public class GameFrame extends JFrame{
         this.setVisible(true); // Makes window visible to user
         this.setLocationRelativeTo(null); // Set window in middle of screen
     }
-    
 }

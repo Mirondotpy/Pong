@@ -11,23 +11,28 @@ import java.awt.*;
 import java.awt.event.*;
 import javax.swing.*;
 
-public class GamePanel extends JPanel implements Runnable, KeyListener, ActionListener{
+public class GamePanel extends JPanel implements Runnable, KeyListener, ActionListener {
 
     // Dimensions of window - fairly large with a 3:2 aspect ratio
     public static final int GAME_WIDTH = 1080;
     public static final int GAME_HEIGHT = 720;
 
+    // Game elements
     public Thread gameThread;
     public Ball ball;
     public Paddle paddle1, paddle2;
     public ScoreKeeper scoreKeeper;
+    
+    // UI elements
     public JButton startButton;
     public JButton modeButton;
     public JButton homeButton;
     public JButton playAgainButton;
+    public JButton scoringButton;
+    public JTextField winCondition;
 
-    public String gameState = "start";
-    public boolean player2Computer = true;
+    public String gameState = "start"; // Game state: "start" in menu, "play" while running, "end" when someone wins
+    public boolean player2Computer = true; // Controls whether player 2 is computer or player-controlled
 
     public GamePanel(){
         resetGame();
@@ -51,15 +56,21 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
         modeButton = new JButton("Singleplayer");
         homeButton = new JButton("Home");
         playAgainButton = new JButton("Play Again");
+        scoringButton = new JButton("Scoring: First to");
+        winCondition = new JTextField(7);
         
         // Loop over all the buttons to implement common features without reusing code
-        for (JButton button : new JButton[] {startButton, modeButton, homeButton, playAgainButton}) {
+        for (JButton button : new JButton[] {startButton, modeButton, homeButton, playAgainButton, scoringButton}) {
             button.setFocusPainted(false); // Remove the click border
             button.setBackground(Color.white);
             button.setFont(new Font("SansSerif", Font.BOLD, 32));
             
             this.add(button); // Add the button to the JPanel
         }
+
+        winCondition.setBounds(GAME_WIDTH/2 - 120, GAME_HEIGHT/2 + 230, 120, 40);
+        winCondition.setFont(new Font("SansSerif", Font.PLAIN, 20));
+        this.add(winCondition);
 
         // Start button starts the game
         startButton.setBounds(GAME_WIDTH/2 - 120, GAME_HEIGHT/2 - 80, 240, 80);
@@ -92,8 +103,20 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
         playAgainButton.addActionListener(e -> {
             gameState = "play";
             resetGame();
-        }); 
+        });
 
+        // Scoring button changes scoring mode
+        scoringButton.setBounds(GAME_WIDTH/2 - 120, GAME_HEIGHT/2 + 160, 240, 60);
+        scoringButton.setFont(new Font("SansSerif", Font.BOLD, 22));
+        scoringButton.addActionListener(e -> {
+            if (scoreKeeper.scoreMode.equals("points")) {
+                scoreKeeper.scoreMode = "time";
+                scoringButton.setText("Scoring: End after");
+            } else {
+                scoreKeeper.scoreMode = "points";
+                scoringButton.setText("Scoring: First to");
+            }
+        });
     }
 
     // paintComponent is a built-in method and uses double buffering automatically
@@ -107,9 +130,10 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
     // Controls when each button is visible, called from draw
     public void setButtonVisibility() {
         // Menu buttons become visible only when game state is start
-        for (JButton button : new JButton[] {startButton, modeButton}) {
+        for (JButton button : new JButton[] {startButton, modeButton, scoringButton}) {
             button.setVisible(gameState.equals("start"));
         }
+        winCondition.setVisible(gameState.equals("start"));
 
         // Play again and home buttons become visible at the end of a game
         for (JButton button : new JButton[] {homeButton, playAgainButton}) {
@@ -156,7 +180,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
     // Called every frame from run(), moves the paddles and ball
     public void move(){
         ball.move();
-        paddle1.move(ball.y); // Passes the ball y position use by the bot
+        paddle1.move(ball.y); // Passes the ball y position for use by the bot
         paddle2.move(ball.y);
     }
 
@@ -247,19 +271,19 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
     }
 
     // Key pressed event - sent over to both paddles
-    public void keyPressed(KeyEvent e){
+    public void keyPressed(KeyEvent e) {
         paddle1.keyPressed(e);
         paddle2.keyPressed(e);
     }
 
     // Key released event - sent over to both paddles
-    public void keyReleased(KeyEvent e){
+    public void keyReleased(KeyEvent e) {
         paddle1.keyReleased(e);
         paddle2.keyReleased(e);
     }
 
     // Key typed event is empty because it's required but unused
-    public void keyTyped(KeyEvent e){}
+    public void keyTyped(KeyEvent e) {}
 
     // Same thing for action performed, since it's implemented individually for each button
     public void actionPerformed(ActionEvent e) {}
