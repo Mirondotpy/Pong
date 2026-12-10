@@ -7,9 +7,9 @@ Description: ScoreKeeper class keeps track of score and prints it to the screen,
 import java.awt.*;
 
 public class ScoreKeeper {
-    public static final int WIN_AMOUNT = 10;
 
-    public String scoreMode = "points";
+    public String scoreMode = "points"; // Default scoring mode is points
+    public static int winAmount = 10; // Default amount is 10
 
     private int score1 = 0, score2 = 0;
 
@@ -61,6 +61,10 @@ public class ScoreKeeper {
                 break;
         }
 
-        return score1 >= WIN_AMOUNT || score2 >= WIN_AMOUNT;
+        return score1 >= winAmount || score2 >= winAmount;
+    }
+
+    public void updateWinAmount(int newAmt) {
+        winAmount = newAmt;
     }
 }

@@ -1,7 +1,7 @@
 /*
 Author: Miron Attard
 Date: 
-Description: GamePanel class runs the main game loop.
+Description: GamePanel class runs the main game loop and controls the UI.
         Child of JPanel because JPanel contains methods for drawing to the screen.
         Implements KeyListener interface to listen for keyboard input.
         Implements Runnable interface to use threading.
@@ -35,11 +35,11 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
     public boolean player2Computer = true; // Controls whether player 2 is computer or player-controlled
 
     public GamePanel(){
-        resetGame();
+        resetGame(); // Set the game to the starting state
 
-        initialiseButtons();
+        initialiseButtons(); // Create the UI
 
-        this.setLayout(null); // Allow manual positioning
+        this.setLayout(null); // Allow manual positioning of objects on screen
         this.setBackground(Color.black); // Black background
         this.setFocusable(true); // Make everything in this class appear on the screen
         this.addKeyListener(this); // Start listening for keyboard input
@@ -57,7 +57,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
         homeButton = new JButton("Home");
         playAgainButton = new JButton("Play Again");
         scoringButton = new JButton("Scoring: First to");
-        winCondition = new JTextField(7);
+        winCondition = new JTextField("10");
         
         // Loop over all the buttons to implement common features without reusing code
         for (JButton button : new JButton[] {startButton, modeButton, homeButton, playAgainButton, scoringButton}) {
@@ -68,8 +68,24 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
             this.add(button); // Add the button to the JPanel
         }
 
+        // Add the win condition text field to the screen
         winCondition.setBounds(GAME_WIDTH/2 - 120, GAME_HEIGHT/2 + 230, 120, 40);
         winCondition.setFont(new Font("SansSerif", Font.PLAIN, 20));
+        // Create a timer which sets the text field background to white after 200 ms
+        Timer flashTimer = new Timer(200, e -> winCondition.setBackground(Color.white));
+        winCondition.addActionListener(e -> {
+            // Set the score amount to whatever is in the text field
+            try {
+                scoreKeeper.updateWinAmount(Integer.parseInt(winCondition.getText()));
+                winCondition.setBackground(Color.green.darker()); // Provide some visual feedback
+            } catch (NumberFormatException exception) {
+                // Keep the current win amount when input is invalid, and reset the input field
+                winCondition.setText("");
+                winCondition.setBackground(Color.red.darker()); // Provide some visual feedback
+            }
+            // Activate the flash timer to clear the background colour
+            flashTimer.restart();
+        });
         this.add(winCondition);
 
         // Start button starts the game
@@ -151,6 +167,17 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
                 FontMetrics metrics = g.getFontMetrics(font);
                 g.setColor(Color.white);
                 g.drawString("Pong", (GAME_WIDTH - metrics.stringWidth("Pong"))/2, 120);
+
+                // Put the correct unit based on scoring method in smaller font
+                font = new Font("SansSerif", Font.BOLD, 24);
+                g.setFont(font);
+                if (scoreKeeper.scoreMode.equals("points")) {
+                    g.drawString("Points", GAME_WIDTH/2 + 10, GAME_HEIGHT/2 + 260);
+                }
+                else {
+                    g.drawString("Minutes", GAME_WIDTH/2 + 10, GAME_HEIGHT/2 + 260);
+                }
+                
                 break;
 
             case "play":
