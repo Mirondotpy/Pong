@@ -159,25 +159,41 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
 
     // Call the draw methods in each class to update positions as things move
     public void draw(Graphics g) {
+        Font font;
+        FontMetrics metrics;
+
         switch (gameState) {
             case "start":
                 // Draw the word Pong in large font at the top
-                Font font = new Font("SansSerif", Font.BOLD, 120);
+                font = new Font("SansSerif", Font.BOLD, 120);
+                metrics = g.getFontMetrics(font);
                 g.setFont(font);
-                FontMetrics metrics = g.getFontMetrics(font);
                 g.setColor(Color.white);
                 g.drawString("Pong", (GAME_WIDTH - metrics.stringWidth("Pong"))/2, 120);
 
                 // Put the correct unit based on scoring method in smaller font
                 font = new Font("SansSerif", Font.BOLD, 24);
+                metrics = g.getFontMetrics(font);
                 g.setFont(font);
+                
                 if (scoreKeeper.scoreMode.equals("points")) {
                     g.drawString("Points", GAME_WIDTH/2 + 10, GAME_HEIGHT/2 + 260);
                 }
                 else {
                     g.drawString("Minutes", GAME_WIDTH/2 + 10, GAME_HEIGHT/2 + 260);
                 }
-                
+
+                // Explain controls
+                g.drawString("Player 1:", GAME_WIDTH/2 - 400, GAME_HEIGHT/2);
+                g.drawString("W and S", GAME_WIDTH/2 - 400, GAME_HEIGHT/2 + 35);
+
+                g.drawString("Player 2:", GAME_WIDTH/2 + 300, GAME_HEIGHT/2);
+                g.drawString("Up and Down", GAME_WIDTH/2 + 275, GAME_HEIGHT/2 + 35);
+
+                font = new Font("SansSerif", Font.PLAIN, 20);
+                g.setFont(font);
+                g.drawString("[Press Enter to set value]", GAME_WIDTH/2 - 120, GAME_HEIGHT/2 + 300);
+
                 break;
 
             case "play":

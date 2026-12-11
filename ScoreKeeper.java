@@ -66,5 +66,6 @@ public class ScoreKeeper {
 
     public void updateWinAmount(int newAmt) {
         winAmount = newAmt;
+        System.out.println(winAmount);
     }
 }
