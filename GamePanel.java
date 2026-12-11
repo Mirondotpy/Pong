@@ -33,6 +33,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
 
     public String gameState = "start"; // Game state: "start" in menu, "play" while running, "end" when someone wins
     public boolean player2Computer = true; // Controls whether player 2 is computer or player-controlled
+    public String scoreMode = "points"; // Controls whether the end of the game is decided by time or points
 
     public GamePanel(){
         resetGame(); // Set the game to the starting state
@@ -45,6 +46,15 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
         this.addKeyListener(this); // Start listening for keyboard input
 
         this.setPreferredSize(new Dimension(GAME_WIDTH, GAME_HEIGHT));
+
+        // Move focus to the window when the mouse is pressed in blank areas
+        // I'm making the mouse listener here to avoid making many empty overridden methods
+        this.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mousePressed(java.awt.event.MouseEvent e) {
+                requestFocusInWindow();
+            }
+        });
 
         // Use threading to make the game run more smoothly - this class runs independantly of the others
         gameThread = new Thread(this);
@@ -71,8 +81,10 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
         // Add the win condition text field to the screen
         winCondition.setBounds(GAME_WIDTH/2 - 120, GAME_HEIGHT/2 + 230, 120, 40);
         winCondition.setFont(new Font("SansSerif", Font.PLAIN, 20));
+        
         // Create a timer which sets the text field background to white after 200 ms
         Timer flashTimer = new Timer(200, e -> winCondition.setBackground(Color.white));
+
         winCondition.addActionListener(e -> {
             // Set the score amount to whatever is in the text field
             try {
@@ -83,8 +95,10 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
                 winCondition.setText("");
                 winCondition.setBackground(Color.red.darker()); // Provide some visual feedback
             }
-            // Activate the flash timer to clear the background colour
-            flashTimer.restart();
+
+            flashTimer.restart(); // Activate the flash timer to clear the background colour
+
+            this.requestFocusInWindow(); // Lose focus on the text field by moving focus to the panel
         });
         this.add(winCondition);
 
@@ -125,11 +139,11 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
         scoringButton.setBounds(GAME_WIDTH/2 - 120, GAME_HEIGHT/2 + 160, 240, 60);
         scoringButton.setFont(new Font("SansSerif", Font.BOLD, 22));
         scoringButton.addActionListener(e -> {
-            if (scoreKeeper.scoreMode.equals("points")) {
-                scoreKeeper.scoreMode = "time";
+            if (scoreMode.equals("points")) {
+                scoreMode = "time";
                 scoringButton.setText("Scoring: End after");
             } else {
-                scoreKeeper.scoreMode = "points";
+                scoreMode = "points";
                 scoringButton.setText("Scoring: First to");
             }
         });
@@ -190,10 +204,12 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
                 g.drawString("Player 2:", GAME_WIDTH/2 + 300, GAME_HEIGHT/2);
                 g.drawString("Up and Down", GAME_WIDTH/2 + 275, GAME_HEIGHT/2 + 35);
 
-                font = new Font("SansSerif", Font.PLAIN, 20);
-                g.setFont(font);
-                g.drawString("[Press Enter to set value]", GAME_WIDTH/2 - 120, GAME_HEIGHT/2 + 300);
-
+                if (winCondition.isFocusOwner()) { // Only show the enter reminder when the text field is in focus
+                    font = new Font("SansSerif", Font.PLAIN, 20);
+                    g.setFont(font);
+                    g.drawString("[Press Enter to set value]", GAME_WIDTH/2 - 120, GAME_HEIGHT/2 + 300);
+                }
+                
                 break;
 
             case "play":
@@ -233,7 +249,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
 
         paddle1 = new Paddle(30, (GAME_HEIGHT - Paddle.PADDLE_HEIGHT)/2, 1, false);
         paddle2 = new Paddle(GAME_WIDTH - 30 - Paddle.PADDLE_WIDTH, (GAME_HEIGHT - Paddle.PADDLE_HEIGHT)/2, 2, player2Computer);
-        scoreKeeper = new ScoreKeeper();
+        scoreKeeper = new ScoreKeeper(scoreMode);
     }
 
     //handles all collision detection and responds accordingly

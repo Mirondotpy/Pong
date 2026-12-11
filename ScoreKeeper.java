@@ -1,19 +1,24 @@
 /*
 Author: Miron Attard
 Date:
-Description: ScoreKeeper class keeps track of score and prints it to the screen, as well as the "net" in the middle.
+Description: ScoreKeeper class keeps track of score/time and prints it to the screen, as well as the "net" in the middle.
 */
 
 import java.awt.*;
 
 public class ScoreKeeper {
 
-    public String scoreMode = "points"; // Default scoring mode is points
+    public String scoreMode;
     public static int winAmount = 10; // Default amount is 10
-
+    
+    private long startTime;
+    private long elapsedNanos;
     private int score1 = 0, score2 = 0;
 
-    public ScoreKeeper() {} // Nothing needed in constructor
+    public ScoreKeeper(String scoreMode) {
+        startTime = System.nanoTime(); // Set the game start to the current time when the scoreKeeper is created
+        this.scoreMode = scoreMode;
+    }
 
     public void draw(Graphics g, boolean gameOver) {
         int fontSize = 48;
@@ -32,12 +37,25 @@ public class ScoreKeeper {
             }
         }
         
-        // Display scores on the appropriate size of the "net"
-        display = String.valueOf(score1);
-        g.drawString(display, GamePanel.GAME_WIDTH/2 - metrics.stringWidth(display) - fontSize, fontSize); // I'm multiplying the string's width by 2 to account for the origin being at the left
+        if (scoreMode.equals("points")) {
+            // Display scores on the appropriate size of the "net"
+            display = String.valueOf(score1);
+            g.drawString(display, GamePanel.GAME_WIDTH/2 - metrics.stringWidth(display) - fontSize, fontSize);
 
-        display = String.valueOf(score2);
-        g.drawString(display, GamePanel.GAME_WIDTH/2 + fontSize, fontSize);
+            display = String.valueOf(score2);
+            g.drawString(display, GamePanel.GAME_WIDTH/2 + fontSize, fontSize);
+        }
+        else {
+            // Display the time left, with minutes on the left and seconds on the right of the net
+            elapsedNanos = System.nanoTime() - startTime;
+
+            display = String.valueOf(minutesLeft(elapsedNanos, winAmount));
+            g.drawString(display, GamePanel.GAME_WIDTH/2 - metrics.stringWidth(display) - fontSize, fontSize);
+
+            display = String.valueOf(secondsLeft(elapsedNanos, winAmount));
+            g.drawString(display, GamePanel.GAME_WIDTH/2 + fontSize, fontSize);
+        }
+        
 
         // Winner is 0 if game is running, otherwise is the number of the player who won
         if (gameOver) {
@@ -66,5 +84,14 @@ public class ScoreKeeper {
 
     public void updateWinAmount(int newAmt) {
         winAmount = newAmt;
+    }
+
+    private int minutesLeft(long elapsedNanos, int timeLimit) {
+        int elapsedSeconds = (int)(elapsedNanos/1_000_000_000L);
+        return elapsedSeconds;
+    }
+
+    private int secondsLeft(long elapsedNanos, int timeLimit) {
+        return (int)elapsedNanos;
     }
 }
