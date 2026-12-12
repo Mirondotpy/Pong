@@ -20,7 +20,8 @@ public class ScoreKeeper {
         this.scoreMode = scoreMode;
     }
 
-    public void draw(Graphics g, boolean gameOver) {
+    // Draws elements relevant to scoring, and returns whether the game should end
+    public boolean draw(Graphics g, boolean gameOver) {
         int fontSize = 48;
         String display;
 
@@ -30,35 +31,17 @@ public class ScoreKeeper {
 
         g.setColor(Color.white);
 
-        // Draw a dashed line as the "net" if the game is running
-        if (!gameOver) {
-            for (int i = 0; i < GamePanel.GAME_HEIGHT; i+=20) {
-                g.drawLine(GamePanel.GAME_WIDTH/2, i, GamePanel.GAME_WIDTH/2, i+10);
-            }
-        }
-        
-        if (scoreMode.equals("points")) {
-            // Display scores on the appropriate size of the "net"
-            display = String.valueOf(score1);
-            g.drawString(display, GamePanel.GAME_WIDTH/2 - metrics.stringWidth(display) - fontSize, fontSize);
+        // Display scores on the appropriate size of the "net"
+        display = String.valueOf(score1);
+        g.drawString(display, GamePanel.GAME_WIDTH/2 - metrics.stringWidth(display) - fontSize, fontSize);
 
-            display = String.valueOf(score2);
-            g.drawString(display, GamePanel.GAME_WIDTH/2 + fontSize, fontSize);
-        }
-        else {
-            // Display the time left, with minutes on the left and seconds on the right of the net
-            elapsedNanos = System.nanoTime() - startTime;
+        display = String.valueOf(score2);
+        g.drawString(display, GamePanel.GAME_WIDTH/2 + fontSize, fontSize);
 
-            display = String.valueOf(minutesLeft(elapsedNanos, winAmount));
-            g.drawString(display, GamePanel.GAME_WIDTH/2 - metrics.stringWidth(display) - fontSize, fontSize);
-
-            display = String.valueOf(secondsLeft(elapsedNanos, winAmount));
-            g.drawString(display, GamePanel.GAME_WIDTH/2 + fontSize, fontSize);
-        }
-        
-
-        // Winner is 0 if game is running, otherwise is the number of the player who won
+        // Draw some additional elements based on if the game is over or not
         if (gameOver) {
+
+            // Display who won when the game is over
             if (score1 > score2) {
                 display = String.valueOf("Player 1 Wins!");
             }
@@ -66,7 +49,36 @@ public class ScoreKeeper {
                 display = String.valueOf("Player 2 Wins!");
             }
             g.drawString(display, (GamePanel.GAME_WIDTH - metrics.stringWidth(display))/2, GamePanel.GAME_HEIGHT/2 - 20);
+        
         }
+
+        else { // Game is running
+
+            // Draw a dashed line as the "net"
+            for (int i = 0; i < GamePanel.GAME_HEIGHT; i+=20) {
+                g.drawLine(GamePanel.GAME_WIDTH/2, i, GamePanel.GAME_WIDTH/2, i+10);
+            }
+
+            // If the scoring mode is time, show the time left below the scores
+            if (scoreMode.equals("time")) {
+                // Display the time left, with minutes on the left and seconds on the right of the net
+                elapsedNanos = System.nanoTime() - startTime;
+    
+                int mins = minutesLeft(elapsedNanos, winAmount);
+                int secs = secondsLeft(elapsedNanos, winAmount);
+
+                display = String.valueOf(mins);
+                g.drawString(display, GamePanel.GAME_WIDTH/2 - metrics.stringWidth(display) - 10, fontSize + 60);
+    
+                display = String.format("%02d", secs); // This format tag pads the number with zeros so that it's 2 digits long
+                g.drawString(display, GamePanel.GAME_WIDTH/2 + 10, fontSize + 60);
+
+                return (mins == 0 && secs == 0); // Return true if the time is up
+            }
+        }
+
+        // All other cases do not result in the game ending
+        return false;
     }
 
     public boolean incrementScore(int player) {
@@ -87,11 +99,16 @@ public class ScoreKeeper {
     }
 
     private int minutesLeft(long elapsedNanos, int timeLimit) {
-        int elapsedSeconds = (int)(elapsedNanos/1_000_000_000L);
-        return elapsedSeconds;
+        int elapsedMinutes = (int)Math.ceil((elapsedNanos/1_000_000_000L)/60.0); // How many minutes have passed (rounded up using ceiling function)
+
+        return (timeLimit - elapsedMinutes); // Return the difference of time limit and elapsed minutes
     }
 
     private int secondsLeft(long elapsedNanos, int timeLimit) {
-        return (int)elapsedNanos;
+
+        int elapsedSeconds = (int)(elapsedNanos/1_000_000_000L); // How many seconds have elapsed since the start of the game
+        int limitSeconds = timeLimit*60; // How many seconds the game should last
+
+        return (limitSeconds - elapsedSeconds) % 60; // Return the difference, mod 60
     }
 }

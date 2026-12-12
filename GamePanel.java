@@ -190,7 +190,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
                 metrics = g.getFontMetrics(font);
                 g.setFont(font);
                 
-                if (scoreKeeper.scoreMode.equals("points")) {
+                if (scoreMode.equals("points")) {
                     g.drawString("Points", GAME_WIDTH/2 + 10, GAME_HEIGHT/2 + 260);
                 }
                 else {
@@ -217,7 +217,11 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
                 ball.draw(g);
                 paddle1.draw(g);
                 paddle2.draw(g);
-                scoreKeeper.draw(g, false);
+                // Increment the score and check whether the game ends
+                if (scoreKeeper.draw(g, false)) {
+                    // If the time is up, the game will end
+                    gameState = "end";
+                }
                 break;
 
             case "end":
@@ -255,7 +259,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
     //handles all collision detection and responds accordingly
     public void checkCollision(){
         
-        // Collision detection between ball and sides of screen
+        // Collision detection between ball and top edges of screen
         if (ball.y < 0) {
             ball.y = 0;
             ball.yVelocity = -ball.yVelocity; // Invert y velocity to bounce
@@ -264,8 +268,11 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
             ball.y = GAME_HEIGHT-Ball.BALL_DIAMETER;
             ball.yVelocity = -ball.yVelocity;
         }
+
+        // Collision detection between ball and sides of screen
         if (ball.x <= 0) {
-            if (scoreKeeper.incrementScore(2)) {
+            // Increment score and check whether player 2 won the game (if scoring mode is points)
+            if (scoreKeeper.incrementScore(2) && scoreMode.equals("points")) {
                 gameState = "end"; // End the game since player 2 won
             }
             else {
@@ -273,7 +280,8 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
             }
         }
         if (ball.x + Ball.BALL_DIAMETER >= GAME_WIDTH) {
-            if (scoreKeeper.incrementScore(1)) {
+            // Increment score and check whether player 1 won the game (if scoring mode is points)
+            if (scoreKeeper.incrementScore(1) && scoreMode.equals("points")) {
                 gameState = "end"; // End the game since player 2 won
             }
             else {
@@ -295,7 +303,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
 
             // Collision detection between paddle and ball
             if (paddle.intersects(ball)) {
-                ball.bounce(paddle);
+                ball.bounce(paddle); // Call the ball's bounce method, passing the paddle so the ball can use its velocity
             }
         }
     }
