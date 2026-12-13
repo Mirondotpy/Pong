@@ -45,8 +45,11 @@ public class ScoreKeeper {
             if (score1 > score2) {
                 display = String.valueOf("Player 1 Wins!");
             }
-            else {
+            else if (score2 > score1) {
                 display = String.valueOf("Player 2 Wins!");
+            }
+            else {
+                display = "It's a tie!";
             }
             g.drawString(display, (GamePanel.GAME_WIDTH - metrics.stringWidth(display))/2, GamePanel.GAME_HEIGHT/2 - 20);
         
