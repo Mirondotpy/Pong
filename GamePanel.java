@@ -1,6 +1,6 @@
 /*
 Author: Miron Attard
-Date: 
+Date: 13 December 2026
 Description: GamePanel class runs the main game loop and controls the UI.
         Child of JPanel because JPanel contains methods for drawing to the screen.
         Implements KeyListener interface to listen for keyboard input.
@@ -11,7 +11,7 @@ import java.awt.*;
 import java.awt.event.*;
 import javax.swing.*;
 
-public class GamePanel extends JPanel implements Runnable, KeyListener, ActionListener {
+public class GamePanel extends JPanel implements Runnable, KeyListener {
 
     // Dimensions of window - fairly large with a 3:2 aspect ratio
     public static final int GAME_WIDTH = 1080;
@@ -87,7 +87,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
     public GamePanel(){
         resetGame(); // Set the game to the starting state
 
-        initialiseButtons(); // Create the UI
+        initialiseUI(); // Create the UI
 
         this.setLayout(null); // Allow manual positioning of objects on screen
         this.setBackground(Color.black); // Black background
@@ -110,7 +110,8 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
         gameThread.start();
     }
 
-    public void initialiseButtons() {
+    // Creates the buttons and text field and defines their functions
+    public void initialiseUI() {
         startButton = new JButton("START");
         modeButton = new JButton("Singleplayer");
         homeButton = new JButton("Home");
@@ -208,6 +209,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
     }
 
     // paintComponent is a built-in method and uses double buffering automatically
+    @Override
     protected void paintComponent(Graphics g){
         super.paintComponent(g);
         
@@ -413,7 +415,5 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
 
     // Key typed event is empty because it's required but unused
     public void keyTyped(KeyEvent e) {}
-
-    // Same thing for action performed, since it's implemented individually for each button
-    public void actionPerformed(ActionEvent e) {}
+    
 }

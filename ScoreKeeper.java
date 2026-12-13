@@ -1,17 +1,26 @@
 /*
 Author: Miron Attard
-Date:
-Description: ScoreKeeper class keeps track of score/time and prints it to the screen, as well as the "net" in the middle.
+Date: 13 December 2026
+Description: ScoreKeeper class keeps track of score/time and prints them to the screen, as well as the "net" in the middle.
 */
 
 import java.awt.*;
 
 public class ScoreKeeper {
 
+    // Defining magic numbers
+    public static final int SCORE_FONT_SIZE = 48;
+    public static final int SCORE_LABEL_Y = 48;
+    public static final int TIME_LABEL_Y = SCORE_LABEL_Y + 60;
+    public static final int MINS_LABEL_X = GamePanel.GAME_WIDTH/2 - 10;
+    public static final int SECS_LABEL_X = GamePanel.GAME_WIDTH/2 + 10;
+    public static final int END_LABEL_Y = GamePanel.GAME_HEIGHT/2 - 20;
+
+    // Time and score keeping
     public String scoreMode;
     public static final int STARTING_WIN_AMOUNT = 10;
-    public static int winAmount = STARTING_WIN_AMOUNT;
-    
+    public int winAmount = STARTING_WIN_AMOUNT;
+
     private long startTime;
     private long elapsedNanos;
     private int score1 = 0, score2 = 0;
@@ -23,10 +32,9 @@ public class ScoreKeeper {
 
     // Draws elements relevant to scoring, and returns whether the game should end
     public boolean draw(Graphics g, boolean gameOver) {
-        int fontSize = 48;
         String display;
 
-        Font font = new Font("SansSerif", Font.BOLD, fontSize);
+        Font font = new Font("SansSerif", Font.BOLD, SCORE_FONT_SIZE);
         g.setFont(font);
         FontMetrics metrics = g.getFontMetrics(font);
 
@@ -34,10 +42,10 @@ public class ScoreKeeper {
 
         // Display scores on the appropriate size of the "net"
         display = String.valueOf(score1);
-        g.drawString(display, GamePanel.GAME_WIDTH/2 - metrics.stringWidth(display) - fontSize, fontSize);
+        g.drawString(display, GamePanel.GAME_WIDTH/2 - metrics.stringWidth(display) - SCORE_FONT_SIZE, SCORE_LABEL_Y);
 
         display = String.valueOf(score2);
-        g.drawString(display, GamePanel.GAME_WIDTH/2 + fontSize, fontSize);
+        g.drawString(display, GamePanel.GAME_WIDTH/2 + SCORE_FONT_SIZE, SCORE_LABEL_Y);
 
         // Draw some additional elements based on if the game is over or not
         if (gameOver) {
@@ -52,7 +60,7 @@ public class ScoreKeeper {
             else {
                 display = "It's a tie!";
             }
-            g.drawString(display, (GamePanel.GAME_WIDTH - metrics.stringWidth(display))/2, GamePanel.GAME_HEIGHT/2 - 20);
+            g.drawString(display, (GamePanel.GAME_WIDTH - metrics.stringWidth(display))/2, END_LABEL_Y);
         
         }
 
@@ -72,12 +80,12 @@ public class ScoreKeeper {
                 int secs = secondsLeft(elapsedNanos, winAmount);
 
                 display = String.valueOf(mins);
-                g.drawString(display, GamePanel.GAME_WIDTH/2 - metrics.stringWidth(display) - 10, fontSize + 60);
+                g.drawString(display, MINS_LABEL_X - metrics.stringWidth(display), TIME_LABEL_Y);
     
                 display = String.format("%02d", secs); // This format tag pads the number with zeros so that it's 2 digits long
-                g.drawString(display, GamePanel.GAME_WIDTH/2 + 10, fontSize + 60);
+                g.drawString(display, SECS_LABEL_X, TIME_LABEL_Y);
 
-                return (mins == 0 && secs == 0); // Return true if the time is up
+                return (mins <= 0 && secs <= 0); // Return true if the time is up
             }
         }
 

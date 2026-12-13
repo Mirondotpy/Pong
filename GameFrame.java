@@ -1,6 +1,6 @@
 /*
 Author: Miron Attard
-Date:
+Date: 13 December 2026
 Description: GameFrame creates the game window and runs the constructor in GamePanel class.
         Child of JFrame to create the frame.
 */ 

@@ -1,21 +1,22 @@
 /*
 Author: Miron Attard
-Date:
+Date: 13 December 2026
 Description: Ball class defines the ball that bounces between the paddles.
         Child of Rectangle to allow for easy drawing and collision detection.
 */
 
 import java.awt.*;
 
-public class Ball extends Rectangle{
+public class Ball extends Rectangle {
 
+    // Define ball motion and size parameters
     public static final int BALL_DIAMETER = 20;
     public static final double STARTING_VELOCITY = 5.0;
     public static final double HIT_MODIFIER = 0.2;
 
+    // Ball motion
     public double yVelocity;
     public double xVelocity;
-    public double ballSpeed = 5; //movement speed of ball
     
     private double xRemainder = 0; // Saves the fractional components of the ball's position
     private double yRemainder = 0; // Same as above
@@ -26,17 +27,17 @@ public class Ball extends Rectangle{
     }
 
     //called whenever the movement of the ball changes in the y-direction (up/down)
-    public void updateYVelocity(double newYV){
+    public void updateYVelocity(double newYV) {
         yVelocity = newYV;
     }
 
     //called whenever the movement of the ball changes in the x-direction (left/right)
-    public void updateXVelocity(double newXV){
+    public void updateXVelocity(double newXV) {
         xVelocity = newXV;
     }
 
     // Called from both GamePanel class, updates the current location of the ball
-    public void move(){
+    public void move() {
         yRemainder += yVelocity;
         int yMovement = (int) yRemainder;
         y += yMovement;
@@ -49,7 +50,7 @@ public class Ball extends Rectangle{
     }
 
     // Called from the GamePanel class, draws the current location of the ball to the screen
-    public void draw(Graphics g){
+    public void draw(Graphics g) {
         g.setColor(Color.white);
         g.fillOval(x, y, BALL_DIAMETER, BALL_DIAMETER);
     }
