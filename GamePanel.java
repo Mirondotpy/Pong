@@ -31,9 +31,58 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
     public JButton scoringButton;
     public JTextField winConditionField;
 
-    public String gameState = "start"; // Game state: "start" in menu, "play" while running, "end" when someone wins
+    // Defining magic numbers
+    public static final int PADDLE1_X = 30;
+    public static final int PADDLE2_X = GAME_WIDTH - 30 - Paddle.PADDLE_WIDTH;
+    public static final int PADDLE_Y = (GAME_HEIGHT - Paddle.PADDLE_HEIGHT)/2;
+
+    public static final int BUTTON_WIDTH = 240;
+    public static final int BUTTON_HEIGHT = 80;
+    public static final int BUTTON_X = (GAME_WIDTH - BUTTON_WIDTH)/2;
+    public static final int START_BUTTON_Y = GAME_HEIGHT/2 - 80;
+    public static final int MODE_BUTTON_Y = GAME_HEIGHT/2 + 40;
+    public static final int HOME_BUTTON_Y = GAME_HEIGHT/2 + 120;
+    public static final int PLAY_AGAIN_BUTTON_Y = GAME_HEIGHT/2 + 20;
+    public static final int SCORING_BUTTON_Y = GAME_HEIGHT/2 + 160;
+
+    public static final int TEXT_FIELD_WIDTH = 120;
+    public static final int TEXT_FIELD_HEIGHT = 40;
+    public static final int WIN_CONDITION_FIELD_Y = GAME_HEIGHT/2 + 230;
+
+    public static final int TITLE_Y = 120;
+    public static final int SCORE_LABEL_X = GAME_WIDTH/2 + 10;
+    public static final int SCORE_LABEL_Y = GAME_HEIGHT/2 + 260;
+    public static final int PLAYER1_LABEL_X = GAME_WIDTH/2 - 400;
+    public static final int PLAYER1_LABEL_Y = GAME_HEIGHT/2;
+    public static final int PLAYER1_CONTROLS_X = PLAYER1_LABEL_X;
+    public static final int PLAYER1_CONTROLS_Y = GAME_HEIGHT/2 + 35;
+    public static final int PLAYER2_LABEL_X = GAME_WIDTH/2 + 300;
+    public static final int PLAYER2_LABEL_Y = GAME_HEIGHT/2;
+    public static final int COMPUTER_LABEL_X = GAME_WIDTH/2 + 295;
+    public static final int COMPUTER_LABEL_Y = GAME_HEIGHT/2 + 35;
+    public static final int PLAYER2_CONTROLS_X = GAME_WIDTH/2 + 275;
+    public static final int PLAYER2_CONTROLS_Y = GAME_HEIGHT/2 + 35;
+    public static final int WIN_CONDITION_HINT_X = BUTTON_X;
+    public static final int WIN_CONDITION_HINT_Y = GAME_HEIGHT/2 + 300;
+
+    public static final int BUTTON_FONT_SIZE = 32;
+    public static final int TEXT_FIELD_FONT_SIZE = 20;
+    public static final int SCORING_BUTTON_FONT_SIZE = 22;
+    public static final int TITLE_FONT_SIZE = 120;
+    public static final int SCORE_LABEL_FONT_SIZE = 24;
+    public static final int WIN_CONDITION_HINT_FONT_SIZE = 20;
+
+    // Game settings
+    public static final String START_STATE = "start";
+    public static final String PLAY_STATE = "play";
+    public static final String END_STATE = "end";
+    public String gameState = START_STATE;
+
     public boolean player2Computer = true; // Controls whether player 2 is computer or player-controlled
-    public String scoreMode = "points"; // Controls whether the end of the game is decided by time or points
+
+    public static final String POINTS_MODE = "points";
+    public static final String TIME_MODE = "time";
+    public String scoreMode = POINTS_MODE;
 
     public GamePanel(){
         resetGame(); // Set the game to the starting state
@@ -67,20 +116,20 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
         homeButton = new JButton("Home");
         playAgainButton = new JButton("Play Again");
         scoringButton = new JButton("Scoring: First to");
-        winConditionField = new JTextField("10");
+        winConditionField = new JTextField(String.valueOf(ScoreKeeper.STARTING_WIN_AMOUNT));
         
         // Loop over all the buttons to implement common features without reusing code
         for (JButton button : new JButton[] {startButton, modeButton, homeButton, playAgainButton, scoringButton}) {
             button.setFocusPainted(false); // Remove the click border
             button.setBackground(Color.white);
-            button.setFont(new Font("SansSerif", Font.BOLD, 32));
+            button.setFont(new Font("SansSerif", Font.BOLD, BUTTON_FONT_SIZE));
             
             this.add(button); // Add the button to the JPanel
         }
 
         // Add the win condition text field to the screen
-        winConditionField.setBounds(GAME_WIDTH/2 - 120, GAME_HEIGHT/2 + 230, 120, 40);
-        winConditionField.setFont(new Font("SansSerif", Font.PLAIN, 20));
+        winConditionField.setBounds(BUTTON_X, WIN_CONDITION_FIELD_Y, TEXT_FIELD_WIDTH, TEXT_FIELD_HEIGHT);
+        winConditionField.setFont(new Font("SansSerif", Font.PLAIN, TEXT_FIELD_FONT_SIZE));
         
         // Create a timer which sets the text field background to white after 200 ms
         Timer flashTimer = new Timer(200, e -> winConditionField.setBackground(Color.white));
@@ -112,14 +161,14 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
         this.add(winConditionField);
 
         // Start button starts the game
-        startButton.setBounds(GAME_WIDTH/2 - 120, GAME_HEIGHT/2 - 80, 240, 80);
+        startButton.setBounds(BUTTON_X, START_BUTTON_Y, BUTTON_WIDTH, BUTTON_HEIGHT);
         startButton.addActionListener(e -> { // I'm using a lambda function to implement simple events
-            gameState = "play";
+            gameState = PLAY_STATE;
             resetGame();
         });
 
         // Mode button switches between single and multiplayer
-        modeButton.setBounds(GAME_WIDTH/2 - 120, GAME_HEIGHT/2 + 40, 240, 80);
+        modeButton.setBounds(BUTTON_X, MODE_BUTTON_Y, BUTTON_WIDTH, BUTTON_HEIGHT);
         modeButton.addActionListener(e -> {
             // Toggles player 2 from player to computer and updates the button's text accordingly
             player2Computer = !player2Computer;
@@ -132,27 +181,27 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
         });
 
         // Home button goes back to menu
-        homeButton.setBounds(GAME_WIDTH/2 - 120, GAME_HEIGHT/2 + 120, 240, 80);
+        homeButton.setBounds(BUTTON_X, HOME_BUTTON_Y, BUTTON_WIDTH, BUTTON_HEIGHT);
         homeButton.addActionListener(e -> {
-            gameState = "start";
+            gameState = START_STATE;
         });
 
         // Play again button starts the game again
-        playAgainButton.setBounds(GAME_WIDTH/2 - 120, GAME_HEIGHT/2 + 20, 240, 80);
+        playAgainButton.setBounds(BUTTON_X, PLAY_AGAIN_BUTTON_Y, BUTTON_WIDTH, BUTTON_HEIGHT);
         playAgainButton.addActionListener(e -> {
-            gameState = "play";
+            gameState = PLAY_STATE;
             resetGame();
         });
 
         // Scoring button changes scoring mode
-        scoringButton.setBounds(GAME_WIDTH/2 - 120, GAME_HEIGHT/2 + 160, 240, 60);
-        scoringButton.setFont(new Font("SansSerif", Font.BOLD, 22));
+        scoringButton.setBounds(BUTTON_X, SCORING_BUTTON_Y, BUTTON_WIDTH, TEXT_FIELD_HEIGHT * 3/2);
+        scoringButton.setFont(new Font("SansSerif", Font.BOLD, SCORING_BUTTON_FONT_SIZE));
         scoringButton.addActionListener(e -> {
-            if (scoreMode.equals("points")) {
-                scoreMode = "time";
+            if (scoreMode.equals(POINTS_MODE)) {
+                scoreMode = TIME_MODE;
                 scoringButton.setText("Scoring: End after");
             } else {
-                scoreMode = "points";
+                scoreMode = POINTS_MODE;
                 scoringButton.setText("Scoring: First to");
             }
         });
@@ -170,13 +219,13 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
     public void setButtonVisibility() {
         // Menu buttons become visible only when game state is start
         for (JButton button : new JButton[] {startButton, modeButton, scoringButton}) {
-            button.setVisible(gameState.equals("start"));
+            button.setVisible(gameState.equals(START_STATE));
         }
-        winConditionField.setVisible(gameState.equals("start"));
+        winConditionField.setVisible(gameState.equals(START_STATE));
 
         // Play again and home buttons become visible at the end of a game
         for (JButton button : new JButton[] {homeButton, playAgainButton}) {
-            button.setVisible(gameState.equals("end"));
+            button.setVisible(gameState.equals(END_STATE));
         }
     }
 
@@ -186,46 +235,46 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
         FontMetrics metrics;
 
         switch (gameState) {
-            case "start":
+            case START_STATE:
                 // Draw the word Pong in large font at the top
-                font = new Font("SansSerif", Font.BOLD, 120);
+                font = new Font("SansSerif", Font.BOLD, TITLE_FONT_SIZE);
                 metrics = g.getFontMetrics(font);
                 g.setFont(font);
                 g.setColor(Color.white);
-                g.drawString("Pong", (GAME_WIDTH - metrics.stringWidth("Pong"))/2, 120);
+                g.drawString("Pong", (GAME_WIDTH - metrics.stringWidth("Pong"))/2, TITLE_Y);
 
                 // Put the correct unit based on scoring method in smaller font
-                font = new Font("SansSerif", Font.BOLD, 24);
+                font = new Font("SansSerif", Font.BOLD, SCORE_LABEL_FONT_SIZE);
                 metrics = g.getFontMetrics(font);
                 g.setFont(font);
                 
-                if (scoreMode.equals("points")) {
-                    g.drawString("Points", GAME_WIDTH/2 + 10, GAME_HEIGHT/2 + 260);
+                if (scoreMode.equals(POINTS_MODE)) {
+                    g.drawString("Points", SCORE_LABEL_X, SCORE_LABEL_Y);
                 }
                 else {
-                    g.drawString("Minutes", GAME_WIDTH/2 + 10, GAME_HEIGHT/2 + 260);
+                    g.drawString("Minutes", SCORE_LABEL_X, SCORE_LABEL_Y);
                 }
 
                 // Explain controls
-                g.drawString("Player 1:", GAME_WIDTH/2 - 400, GAME_HEIGHT/2);
-                g.drawString("W and S", GAME_WIDTH/2 - 400, GAME_HEIGHT/2 + 35);
+                g.drawString("Player 1:", PLAYER1_LABEL_X, PLAYER1_LABEL_Y);
+                g.drawString("W and S", PLAYER1_CONTROLS_X, PLAYER1_CONTROLS_Y);
 
-                g.drawString("Player 2:", GAME_WIDTH/2 + 300, GAME_HEIGHT/2);
+                g.drawString("Player 2:", PLAYER2_LABEL_X, PLAYER2_LABEL_Y);
                 if (player2Computer) {
-                    g.drawString("Computer", GAME_WIDTH/2 + 295, GAME_HEIGHT/2 + 35);
+                    g.drawString("Computer", COMPUTER_LABEL_X, COMPUTER_LABEL_Y);
                 } else {
-                    g.drawString("Up and Down", GAME_WIDTH/2 + 275, GAME_HEIGHT/2 + 35);
+                    g.drawString("Up and Down", PLAYER2_CONTROLS_X, PLAYER2_CONTROLS_Y);
                 }
 
                 if (winConditionField.isFocusOwner()) { // Only show the enter reminder when the text field is in focus
-                    font = new Font("SansSerif", Font.PLAIN, 20);
+                    font = new Font("SansSerif", Font.PLAIN, WIN_CONDITION_HINT_FONT_SIZE);
                     g.setFont(font);
-                    g.drawString("[Press Enter to set value]", GAME_WIDTH/2 - 120, GAME_HEIGHT/2 + 300);
+                    g.drawString("[Press Enter to set value]", WIN_CONDITION_HINT_X, WIN_CONDITION_HINT_Y);
                 }
                 
                 break;
 
-            case "play":
+            case PLAY_STATE:
                 // Draw the game objects
                 ball.draw(g);
                 paddle1.draw(g);
@@ -233,11 +282,11 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
                 // Increment the score and check whether the game ends
                 if (scoreKeeper.draw(g, false)) {
                     // If the time is up, the game will end
-                    gameState = "end";
+                    gameState = END_STATE;
                 }
                 break;
 
-            case "end":
+            case END_STATE:
                 // Draw the game objects
                 ball.draw(g);
                 paddle1.draw(g);
@@ -264,8 +313,8 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
         ball = new Ball(0, 0); // Create the ball at 0, 0
         ball.resetBall((int)(Math.random()*2+1)); // Set the ball's location to the centre, initialise its velocity, and serve to a random player
 
-        paddle1 = new Paddle(30, (GAME_HEIGHT - Paddle.PADDLE_HEIGHT)/2, 1, false);
-        paddle2 = new Paddle(GAME_WIDTH - 30 - Paddle.PADDLE_WIDTH, (GAME_HEIGHT - Paddle.PADDLE_HEIGHT)/2, 2, player2Computer);
+        paddle1 = new Paddle(PADDLE1_X, PADDLE_Y, 1, false); // Player 1 is never computer-controlled
+        paddle2 = new Paddle(PADDLE2_X, PADDLE_Y, 2, player2Computer);
         scoreKeeper = new ScoreKeeper(scoreMode);
     }
 
@@ -285,8 +334,8 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
         // Collision detection between ball and sides of screen
         if (ball.x <= 0) {
             // Increment score and check whether player 2 won the game (if scoring mode is points)
-            if (scoreKeeper.incrementScore(2) && scoreMode.equals("points")) {
-                gameState = "end"; // End the game since player 2 won
+            if (scoreKeeper.incrementScore(2) && scoreMode.equals(POINTS_MODE)) {
+                gameState = END_STATE; // End the game since player 2 won
             }
             else {
                 ball.resetBall(1); // Serve to player 1 since they lost the rally
@@ -294,8 +343,8 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
         }
         if (ball.x + Ball.BALL_DIAMETER >= GAME_WIDTH) {
             // Increment score and check whether player 1 won the game (if scoring mode is points)
-            if (scoreKeeper.incrementScore(1) && scoreMode.equals("points")) {
-                gameState = "end"; // End the game since player 2 won
+            if (scoreKeeper.incrementScore(1) && scoreMode.equals(POINTS_MODE)) {
+                gameState = END_STATE; // End the game since player 2 won
             }
             else {
                 ball.resetBall(2); // Serve to player 2 since they lost the rally
@@ -338,7 +387,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
             // Only move objects around and update screen if enough time has passed
             if(delta >= 1){
                 // Paddle and ball only need to be moved if the game is running
-                if (gameState.equals("play")) {
+                if (gameState.equals(PLAY_STATE)) {
                     move();
                     checkCollision();
                 }

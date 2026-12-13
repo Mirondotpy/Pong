@@ -9,7 +9,8 @@ import java.awt.*;
 public class ScoreKeeper {
 
     public String scoreMode;
-    public static int winAmount = 10; // Default amount is 10
+    public static final int STARTING_WIN_AMOUNT = 10;
+    public static int winAmount = STARTING_WIN_AMOUNT;
     
     private long startTime;
     private long elapsedNanos;
@@ -63,7 +64,7 @@ public class ScoreKeeper {
             }
 
             // If the scoring mode is time, show the time left below the scores
-            if (scoreMode.equals("time")) {
+            if (scoreMode.equals(GamePanel.TIME_MODE)) {
                 // Display the time left, with minutes on the left and seconds on the right of the net
                 elapsedNanos = System.nanoTime() - startTime;
     
