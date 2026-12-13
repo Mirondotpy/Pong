@@ -29,7 +29,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
     public JButton homeButton;
     public JButton playAgainButton;
     public JButton scoringButton;
-    public JTextField winCondition;
+    public JTextField winConditionField;
 
     public String gameState = "start"; // Game state: "start" in menu, "play" while running, "end" when someone wins
     public boolean player2Computer = true; // Controls whether player 2 is computer or player-controlled
@@ -67,7 +67,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
         homeButton = new JButton("Home");
         playAgainButton = new JButton("Play Again");
         scoringButton = new JButton("Scoring: First to");
-        winCondition = new JTextField("10");
+        winConditionField = new JTextField("10");
         
         // Loop over all the buttons to implement common features without reusing code
         for (JButton button : new JButton[] {startButton, modeButton, homeButton, playAgainButton, scoringButton}) {
@@ -79,28 +79,37 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
         }
 
         // Add the win condition text field to the screen
-        winCondition.setBounds(GAME_WIDTH/2 - 120, GAME_HEIGHT/2 + 230, 120, 40);
-        winCondition.setFont(new Font("SansSerif", Font.PLAIN, 20));
+        winConditionField.setBounds(GAME_WIDTH/2 - 120, GAME_HEIGHT/2 + 230, 120, 40);
+        winConditionField.setFont(new Font("SansSerif", Font.PLAIN, 20));
         
         // Create a timer which sets the text field background to white after 200 ms
-        Timer flashTimer = new Timer(200, e -> winCondition.setBackground(Color.white));
+        Timer flashTimer = new Timer(200, e -> winConditionField.setBackground(Color.white));
 
-        winCondition.addActionListener(e -> {
+        winConditionField.addActionListener(e -> {
             // Set the score amount to whatever is in the text field
             try {
-                scoreKeeper.updateWinAmount(Integer.parseInt(winCondition.getText()));
-                winCondition.setBackground(Color.green.darker()); // Provide some visual feedback
+                int newWinAmt = Integer.parseInt(winConditionField.getText());
+
+                if (newWinAmt <= 0) { // Minute or point amounts less than 0 aren't accepted
+                    // Keep current win amount when input is invalid, and reset the input field
+                    winConditionField.setText("");
+                    winConditionField.setBackground(Color.red.darker()); // Flash background red
+                } else {
+                    scoreKeeper.updateWinAmount(newWinAmt);
+                    winConditionField.setBackground(Color.green.darker()); // Flash background green
+                }
+
             } catch (NumberFormatException exception) {
                 // Keep the current win amount when input is invalid, and reset the input field
-                winCondition.setText("");
-                winCondition.setBackground(Color.red.darker()); // Provide some visual feedback
+                winConditionField.setText("");
+                winConditionField.setBackground(Color.red.darker()); // Flash background red
             }
 
             flashTimer.restart(); // Activate the flash timer to clear the background colour
 
             this.requestFocusInWindow(); // Lose focus on the text field by moving focus to the panel
         });
-        this.add(winCondition);
+        this.add(winConditionField);
 
         // Start button starts the game
         startButton.setBounds(GAME_WIDTH/2 - 120, GAME_HEIGHT/2 - 80, 240, 80);
@@ -163,7 +172,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
         for (JButton button : new JButton[] {startButton, modeButton, scoringButton}) {
             button.setVisible(gameState.equals("start"));
         }
-        winCondition.setVisible(gameState.equals("start"));
+        winConditionField.setVisible(gameState.equals("start"));
 
         // Play again and home buttons become visible at the end of a game
         for (JButton button : new JButton[] {homeButton, playAgainButton}) {
@@ -202,9 +211,13 @@ public class GamePanel extends JPanel implements Runnable, KeyListener, ActionLi
                 g.drawString("W and S", GAME_WIDTH/2 - 400, GAME_HEIGHT/2 + 35);
 
                 g.drawString("Player 2:", GAME_WIDTH/2 + 300, GAME_HEIGHT/2);
-                g.drawString("Up and Down", GAME_WIDTH/2 + 275, GAME_HEIGHT/2 + 35);
+                if (player2Computer) {
+                    g.drawString("Computer", GAME_WIDTH/2 + 295, GAME_HEIGHT/2 + 35);
+                } else {
+                    g.drawString("Up and Down", GAME_WIDTH/2 + 275, GAME_HEIGHT/2 + 35);
+                }
 
-                if (winCondition.isFocusOwner()) { // Only show the enter reminder when the text field is in focus
+                if (winConditionField.isFocusOwner()) { // Only show the enter reminder when the text field is in focus
                     font = new Font("SansSerif", Font.PLAIN, 20);
                     g.setFont(font);
                     g.drawString("[Press Enter to set value]", GAME_WIDTH/2 - 120, GAME_HEIGHT/2 + 300);
