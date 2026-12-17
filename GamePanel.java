@@ -84,6 +84,9 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
     public static final String TIME_MODE = "time";
     public String scoreMode = POINTS_MODE;
 
+    public static final int STARTING_WIN_AMOUNT = 10;
+    public int winAmount = 10;
+
     public GamePanel(){
         resetGame(); // Set the game to the starting state
 
@@ -117,7 +120,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
         homeButton = new JButton("Home");
         playAgainButton = new JButton("Play Again");
         scoringButton = new JButton("Scoring: First to");
-        winConditionField = new JTextField(String.valueOf(ScoreKeeper.STARTING_WIN_AMOUNT));
+        winConditionField = new JTextField(String.valueOf(STARTING_WIN_AMOUNT));
         
         // Loop over all the buttons to implement common features without reusing code
         for (JButton button : new JButton[] {startButton, modeButton, homeButton, playAgainButton, scoringButton}) {
@@ -145,7 +148,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
                     winConditionField.setText("");
                     winConditionField.setBackground(Color.red.darker()); // Flash background red
                 } else {
-                    scoreKeeper.updateWinAmount(newWinAmt);
+                    winAmount = newWinAmt;
                     winConditionField.setBackground(Color.green.darker()); // Flash background green
                 }
 
@@ -317,7 +320,7 @@ public class GamePanel extends JPanel implements Runnable, KeyListener {
 
         paddle1 = new Paddle(PADDLE1_X, PADDLE_Y, 1, false); // Player 1 is never computer-controlled
         paddle2 = new Paddle(PADDLE2_X, PADDLE_Y, 2, player2Computer);
-        scoreKeeper = new ScoreKeeper(scoreMode);
+        scoreKeeper = new ScoreKeeper(scoreMode, winAmount);
     }
 
     //handles all collision detection and responds accordingly

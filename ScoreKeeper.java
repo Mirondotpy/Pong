@@ -18,16 +18,16 @@ public class ScoreKeeper {
 
     // Time and score keeping
     public String scoreMode;
-    public static final int STARTING_WIN_AMOUNT = 10;
-    public int winAmount = STARTING_WIN_AMOUNT;
+    public int winAmount;
 
     private long startTime;
     private long elapsedNanos;
     private int score1 = 0, score2 = 0;
 
-    public ScoreKeeper(String scoreMode) {
+    public ScoreKeeper(String scoreMode, int winAmount) {
         startTime = System.nanoTime(); // Set the game start to the current time when the scoreKeeper is created
         this.scoreMode = scoreMode;
+        this.winAmount = winAmount;
     }
 
     // Draws elements relevant to scoring, and returns whether the game should end
